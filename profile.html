@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Civic - Complete Profile</title>
+  <link rel="stylesheet" href="profile.css">
+</head>
+<body>
+  <main class="container">
+    <h1>Welcome to Smart Civic</h1>
+    <p class="subtitle">Complete your profile</p>
+
+    <h2 id="roleTitle"></h2>
+
+    <form id="profileForm">
+      <h3>Personal Details</h3>
+
+      <label>Full Name <span>*</span></label>
+      <input type="text" id="fullName" required placeholder="Enter your full name">
+
+
+      <h3>Address Details</h3>
+
+      <label>Country</label>
+      <input type="text" value="India" readonly>
+
+      <label>State <span>*</span></label>
+      <select id="state" required>
+        <option value="">Select State</option>
+        <option>Andhra Pradesh</option>
+        <option>Arunachal Pradesh</option>
+        <option>Assam</option>
+        <option>Bihar</option>
+        <option>Chhattisgarh</option>
+        <option>Goa</option>
+        <option>Gujarat</option>
+        <option>Haryana</option>
+        <option>Himachal Pradesh</option>
+        <option>Jharkhand</option>
+        <option>Karnataka</option>
+        <option>Kerala</option>
+        <option>Madhya Pradesh</option>
+        <option>Maharashtra</option>
+        <option>Manipur</option>
+        <option>Meghalaya</option>
+        <option>Mizoram</option>
+        <option>Nagaland</option>
+        <option>Odisha</option>
+        <option>Punjab</option>
+        <option>Rajasthan</option>
+        <option>Sikkim</option>
+        <option>Tamil Nadu</option>
+        <option>Telangana</option>
+        <option>Tripura</option>
+        <option>Uttar Pradesh</option>
+        <option>Uttarakhand</option>
+        <option>West Bengal</option>
+      </select>
+
+      <label>District / City <span>*</span></label>
+      <input type="text" id="district" list="districtList"
+             required placeholder="Start typing your district or city">
+      <datalist id="districtList"></datalist>
+
+      <label>Locality / Area <span>*</span></label>
+      <input type="text" id="locality" required
+             placeholder="Enter your locality or area">
+            <div id="roleFields"></div>
+
+      <button type="submit">Submit Details</button>
+      <p id="message"></p>
+    </form>
+  </main>
+
+  <script src="profile.js"></script>
+</body>
+</html>

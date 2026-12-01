@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Civic | Collaboration</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="collaboration.css">
+    <link rel="stylesheet" href="shell.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-logo">
+                    <i data-lucide="chart-no-axes-column-increasing"></i>
+                </div>
+
+                <div>
+                    <h2>Smart Civic</h2>
+                    <p>PROBLEM SOLVING</p>
+                </div>
+            </div>
+
+            <p class="menu-label">WORKSPACE</p>
+
+            <nav class="side-nav">
+
+                <a href="dashboard.html" class="nav-link">
+                    <i data-lucide="layout-grid"></i>
+                    <span>Overview</span>
+                </a>
+
+                <a href="report.html" class="nav-link">
+                    <i data-lucide="plus"></i>
+                    <span>Report a problem</span>
+                </a>
+
+                <a href="complaints.html" class="nav-link">
+                    <i data-lucide="file-text"></i>
+                    <span>Complaints</span>
+                    <span class="nav-count" id="sidebarComplaintCount">0</span>
+                </a>
+
+                <a href="collaboration.html" class="nav-link active">
+                    <i data-lucide="users"></i>
+                    <span>Collaboration</span>
+                </a>
+
+            </nav>
+
+            <!-- COMMUNITY IMPACT -->
+            <div class="community-section">
+
+                <p class="menu-label">COMMUNITY</p>
+
+                <div class="impact-card">
+
+                    <div class="impact-title">
+                        <span class="green-dot"></span>
+                        Community impact
+                    </div>
+
+                    <div class="impact-values">
+
+                        <div>
+                            <h3 id="communityResolved">0</h3>
+                            <p>Resolved</p>
+                        </div>
+
+                        <div>
+                            <h3 id="communityOnTime">--</h3>
+                            <p>On time</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- SIDEBAR USER -->
+            <div class="sidebar-user">
+
+                <div class="user-avatar" id="sidebarAvatar">U</div>
+
+                <div class="user-details">
+                    <h4 id="sidebarName">User</h4>
+                    <p id="sidebarRole">Citizen</p>
+                </div>
+
+                <button id="logoutBtn" class="logout-button" title="Logout">
+                    <i data-lucide="log-out"></i>
+                </button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div>
+                    <h2>Collaboration</h2>
+                    <p id="currentDate">Loading date...</p>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <button class="notification-button"
+                            id="notificationBtn"
+                            title="Notifications">
+
+                        <i data-lucide="bell"></i>
+                        <span class="notification-dot" id="notificationDot"></span>
+
+                    </button>
+
+                    <a href="report.html" class="new-report-button">
+                        <i data-lucide="plus"></i>
+                        New report
+                    </a>
+                    <div class="profile-menu-container">
+
+    <button class="top-avatar" id="topAvatar" title="Profile menu">
+        U
+    </button>
+
+    <div class="profile-dropdown" id="profileDropdown">
+
+        <a href="my-profile.html">Profile</a>
+
+        <button type="button" id="changePasswordBtn">
+            Change Password
+        </button>
+
+        <button type="button" id="profileLogoutBtn">
+            Log Out
+        </button>
+
+    </div>
+
+</div>
+                </div>
+
+                <!-- NOTIFICATION PANEL -->
+                <div class="notification-panel" id="notificationPanel">
+
+                    <div class="notification-panel-heading">
+                        <h3>Notifications</h3>
+
+                        <button id="closeNotifications" title="Close">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+
+                    <div id="notificationList">
+                        <p class="no-notifications">No new notifications.</p>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- COLLABORATION CONTENT (inside the dashboard layout) -->
+
+            <div class="collaboration-page">
+
+    <!-- PAGE HEADER -->
+
+    <header class="collaboration-heading">
+        <div>
+            <p class="eyebrow">STAKEHOLDER WORKSPACE</p>
+            <h1>Stakeholder Collaboration</h1>
+            <p>Connect, discuss and work together to solve civic issues.</p>
+        </div>
+    </header>
+
+
+    <!-- MAIN COLLABORATION LAYOUT -->
+
+    <div class="collaboration-layout">
+
+        <!-- LEFT: DISCUSSIONS -->
+
+        <section class="discussion-panel">
+
+            <div class="panel-heading">
+                <h2>Discussions</h2>
+                <span id="discussionCount">0</span>
+            </div>
+
+            <div class="discussion-search">
+                <i data-lucide="search"></i>
+
+                <input
+                    type="text"
+                    id="discussionSearch"
+                    placeholder="Search discussions..."
+                >
+            </div>
+
+            <div id="discussionList" class="discussion-list">
+
+                <p class="discussion-empty">
+                    No discussions available.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- MIDDLE: SELECTED DISCUSSION -->
+
+        <section class="conversation-panel">
+
+            <!-- SELECTED REPORT HEADER -->
+
+            <div id="conversationEmpty" class="conversation-empty">
+                <i data-lucide="messages-square"></i>
+                <h3>Select a Discussion</h3>
+                <p>Select a complaint from the left panel to view its collaboration.</p>
+            </div>
+
+            <div id="conversationContent" hidden>
+
+                <div class="conversation-header">
+
+                    <div class="conversation-report-info">
+
+                        <div class="report-title-row">
+                            <h2 id="selectedReportTitle">Report Title</h2>
+
+                            <span id="selectedPriority" class="priority-label">
+                                High
+                            </span>
+                        </div>
+
+                        <p id="selectedReportId">Report ID</p>
+
+                        <div class="report-location">
+                            <i data-lucide="map-pin"></i>
+                            <span id="selectedLocation">Location</span>
+                        </div>
+
+                    </div>
+
+                    <button type="button" id="viewReportBtn">
+                        <i data-lucide="external-link"></i>
+                        View Report
+                    </button>
+
+                </div>
+
+
+                <!-- PARTICIPANTS -->
+
+                <div class="participants-section">
+
+                    <div>
+                        <strong id="participantCount">0</strong>
+                        <span>Participants</span>
+                    </div>
+
+                    <div>
+                        <strong id="onlineCount">0</strong>
+                        <span>Online</span>
+                    </div>
+
+                </div>
+
+
+                <!-- CITIZEN INPUTS -->
+
+                <div class="collaboration-citizen-inputs">
+
+                    <div class="citizen-input-heading">
+                        <h3>Citizen Questions &amp; Suggestions</h3>
+                        <span id="collabCitizenInputCount">0</span>
+                    </div>
+
+                    <div id="collabCitizenInputs">
+                        <p>No questions or suggestions yet.</p>
+                    </div>
+
+                </div>
+
+
+                <!-- CONVERSATION MESSAGES -->
+
+                <div class="conversation-messages-section">
+
+                    <div class="conversation-messages-heading">
+                        <h3>Discussion</h3>
+                    </div>
+
+                    <div id="conversationMessages" class="conversation-messages">
+
+                        <p class="message-empty">
+                            No messages yet. Start the discussion.
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- MESSAGE COMPOSER -->
+
+                <div id="messageComposer" class="message-composer" hidden>
+
+                    <div class="composer-avatar" id="composerAvatar" data-avatar>U</div>
+
+                    <div class="composer-content">
+
+                        <textarea id="messageInput" placeholder="Write an update or ask a question..." rows="3"></textarea>
+
+                        <div class="composer-actions">
+
+                            <label for="messageAttachment" class="attach-button">
+                                <i data-lucide="plus"></i>
+                                Attach
+                            </label>
+
+                            <input
+                                type="file"
+                                id="messageAttachment"
+                                hidden
+                            >
+
+                            <span id="attachmentName"></span>
+
+                            <button type="button" id="sendMessageBtn">
+                                Send
+                                <i data-lucide="arrow-right"></i>
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <p id="citizenMessageNotice" class="citizen-message-notice" hidden>
+                    Citizens can view the discussion and share their questions
+                    or suggestions in the complaints section.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- RIGHT: ISSUE CONTEXT -->
+
+        <aside class="issue-context-panel">
+
+            <div class="context-heading">
+                <h2>Issue Context</h2>
+                <p>Information about the selected civic issue.</p>
+            </div>
+
+
+            <!-- LOCATION MAP -->
+
+            <div class="context-location-section">
+
+                <h3>Reported Location</h3>
+
+                <div class="location-map" id="locationMap">
+
+                    <div class="map-placeholder">
+                        <i data-lucide="map-pin"></i>
+                        <p>Select a discussion to view its location.</p>
+                    </div>
+
+                </div>
+
+                <p id="contextLocationName">Location not available</p>
+
+                <button type="button" id="openLocationBtn" hidden>
+                    <i data-lucide="map-pin"></i>
+                    View on Map
+                </button>
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="context-info-section">
+
+                <h3>Issue Status</h3>
+
+                <span id="contextStatus" class="context-status">
+                    -
+                </span>
+
+            </div>
+
+
+            <!-- PROGRESS -->
+
+            <div class="context-info-section">
+
+                <div class="context-progress-heading">
+                    <h3>Resolution Progress</h3>
+                    <strong id="contextProgressText">0%</strong>
+                </div>
+
+                <div class="context-progress-track">
+                    <div id="contextProgressBar" class="context-progress-fill"></div>
+                </div>
+
+            </div>
+
+
+            <!-- ASSIGNED TEAM -->
+
+            <div class="context-info-section">
+
+                <h3>Assigned Team</h3>
+
+                <p id="assignedTeam">Not assigned</p>
+
+            </div>
+
+
+            <!-- STAKEHOLDERS -->
+
+            <div class="context-info-section">
+
+                <h3>Stakeholders</h3>
+
+                <div id="stakeholderList" class="stakeholder-list">
+
+                    <p>No stakeholder information available.</p>
+
+                </div>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+        </main>
+
+    </div>
+
+
+<!-- VIEW REPORT MODAL -->
+
+<div id="reportModal" class="report-modal" hidden>
+
+    <div class="report-modal-content">
+
+        <button type="button" id="closeReportModal" class="close-modal">
+            &times;
+        </button>
+
+        <h2>Complaint Details</h2>
+
+        <div id="reportModalDetails"></div>
+
+    </div>
+
+</div>
+
+
+<script src="shell.js"></script>
+<script src="collaboration.js"></script>
+
+</body>
+</html>

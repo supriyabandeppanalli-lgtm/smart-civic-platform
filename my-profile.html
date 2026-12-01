@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | Smart Civic</title>
+    <link rel="stylesheet" href="my-profile.css">
+    <link rel="stylesheet" href="shell.css">
+</head>
+<body>
+
+    <div class="profile-card">
+        <a href="dashboard.html" class="back-link">← Back to Dashboard</a>
+
+        <div class="profile-heading">
+
+            <div class="avatar-wrap">
+                <div class="avatar" id="profileAvatar">U</div>
+
+                <button type="button" class="avatar-edit" id="changePhotoBtn"
+                        title="Change profile photo" aria-label="Change profile photo">
+                    &#128247;
+                </button>
+
+                <input type="file" id="photoInput"
+                       accept="image/png,image/jpeg,image/webp" hidden>
+            </div>
+
+            <h1 id="profileName">User Profile</h1>
+            <p id="profileRole">Citizen</p>
+
+            <div class="photo-actions">
+                <button type="button" id="changePhotoLink">Change photo</button>
+                <button type="button" id="removePhotoBtn" hidden>Remove photo</button>
+            </div>
+
+            <p class="photo-message" id="photoMessage"></p>
+        </div>
+
+        <h2>Personal Information</h2>
+
+        <div id="profileDetails" class="details-grid"></div>
+
+        <div class="profile-actions">
+            <a href="profile.html" class="edit-button">Edit Profile</a>
+            <a href="dashboard.html" class="back-button">Dashboard</a>
+        </div>
+
+        <!-- MY REPORTS -->
+        <section class="my-reports" id="myReports">
+
+            <div class="my-reports-header">
+                <h2>My Reports</h2>
+                <span id="myReportsCount">0</span>
+            </div>
+
+            <div id="myReportsList"></div>
+
+        </section>
+    </div>
+
+    <script src="shell.js"></script>
+    <script src="my-profile.js"></script>
+</body>
+</html>

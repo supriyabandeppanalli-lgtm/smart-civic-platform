@@ -1,0 +1,592 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Civic | Complaints</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="complaints.css">
+    <link rel="stylesheet" href="shell.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    <div class="app-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+
+            <div class="brand">
+                <div class="brand-logo">
+                    <i data-lucide="chart-no-axes-column-increasing"></i>
+                </div>
+
+                <div>
+                    <h2>Smart Civic</h2>
+                    <p>PROBLEM SOLVING</p>
+                </div>
+            </div>
+
+            <p class="menu-label">WORKSPACE</p>
+
+            <nav class="side-nav">
+
+                <a href="dashboard.html" class="nav-link">
+                    <i data-lucide="layout-grid"></i>
+                    <span>Overview</span>
+                </a>
+
+                <a href="report.html" class="nav-link">
+                    <i data-lucide="plus"></i>
+                    <span>Report a problem</span>
+                </a>
+
+                <a href="complaints.html" class="nav-link active">
+                    <i data-lucide="file-text"></i>
+                    <span>Complaints</span>
+                    <span class="nav-count" id="sidebarComplaintCount">0</span>
+                </a>
+
+                <a href="collaboration.html" class="nav-link">
+                    <i data-lucide="users"></i>
+                    <span>Collaboration</span>
+                </a>
+
+            </nav>
+
+            <!-- COMMUNITY IMPACT -->
+            <div class="community-section">
+
+                <p class="menu-label">COMMUNITY</p>
+
+                <div class="impact-card">
+
+                    <div class="impact-title">
+                        <span class="green-dot"></span>
+                        Community impact
+                    </div>
+
+                    <div class="impact-values">
+
+                        <div>
+                            <h3 id="communityResolved">0</h3>
+                            <p>Resolved</p>
+                        </div>
+
+                        <div>
+                            <h3 id="communityOnTime">--</h3>
+                            <p>On time</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- SIDEBAR USER -->
+            <div class="sidebar-user">
+
+                <div class="user-avatar" id="sidebarAvatar">U</div>
+
+                <div class="user-details">
+                    <h4 id="sidebarName">User</h4>
+                    <p id="sidebarRole">Citizen</p>
+                </div>
+
+                <button id="logoutBtn" class="logout-button" title="Logout">
+                    <i data-lucide="log-out"></i>
+                </button>
+
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+
+            <!-- TOPBAR -->
+            <header class="topbar">
+
+                <div>
+                    <h2>Complaints</h2>
+                    <p id="currentDate">Loading date...</p>
+                </div>
+
+                <div class="topbar-actions">
+
+                    <button class="notification-button"
+                            id="notificationBtn"
+                            title="Notifications">
+
+                        <i data-lucide="bell"></i>
+                        <span class="notification-dot" id="notificationDot"></span>
+
+                    </button>
+
+                    <a href="report.html" class="new-report-button">
+                        <i data-lucide="plus"></i>
+                        New report
+                    </a>
+                    <div class="profile-menu-container">
+
+    <button class="top-avatar" id="topAvatar" title="Profile menu">
+        U
+    </button>
+
+    <div class="profile-dropdown" id="profileDropdown">
+
+        <a href="my-profile.html">Profile</a>
+
+        <button type="button" id="changePasswordBtn">
+            Change Password
+        </button>
+
+        <button type="button" id="profileLogoutBtn">
+            Log Out
+        </button>
+
+    </div>
+
+</div>
+                </div>
+
+                <!-- NOTIFICATION PANEL -->
+                <div class="notification-panel" id="notificationPanel">
+
+                    <div class="notification-panel-heading">
+                        <h3>Notifications</h3>
+
+                        <button id="closeNotifications" title="Close">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+
+                    <div id="notificationList">
+                        <p class="no-notifications">No new notifications.</p>
+                    </div>
+
+                </div>
+
+            </header>
+
+
+            <!-- COMPLAINTS CONTENT -->
+            <section class="complaints-page">
+
+                <!-- PAGE HEADING -->
+                <div class="complaints-heading">
+
+                    <div>
+                        <p class="eyebrow">ISSUE DIRECTORY</p>
+
+                        <h1>Complaints &amp; tracking</h1>
+
+                        <p class="complaints-subtitle">
+                            Search, filter and follow civic issues from report to resolution.
+                        </p>
+                    </div>
+
+                    
+                </div>
+
+
+                <!-- SEARCH AND FILTER TOOLBAR -->
+                <div class="complaints-toolbar">
+
+                    <div class="complaint-search">
+
+                        <i data-lucide="search"></i>
+
+                        <input
+                            type="text"
+                            id="complaintSearch"
+                            placeholder="Search by title, ID or location..."
+                        >
+
+                    </div>
+
+                    <div class="status-filters">
+
+                        <button type="button"
+                                class="status-filter active"
+                                data-status="All">
+                            All
+                        </button>
+
+                        <button type="button"
+                                class="status-filter"
+                                data-status="Pending">
+                            Pending
+                        </button>
+
+                        <button type="button"
+                                class="status-filter"
+                                data-status="In Progress">
+                            In Progress
+                        </button>
+
+                        <button type="button"
+                                class="status-filter"
+                                data-status="Resolved">
+                            Resolved
+                        </button>
+
+                    </div>
+
+                    <button type="button"
+                            class="more-filters-button"
+                            id="moreFiltersButton">
+
+                        <i data-lucide="sliders-horizontal"></i>
+                        More filters
+
+                    </button>
+
+                </div>
+
+
+                <!-- MORE FILTERS -->
+                <div class="extra-filters" id="extraFilters" hidden>
+
+                    <div class="extra-filter-item">
+
+                        <label for="categoryFilter">Category</label>
+
+                        <select id="categoryFilter">
+                            <option value="All">All categories</option>
+                            <option value="Roads">Roads</option>
+                            <option value="Water Supply">Water Supply</option>
+                            <option value="Electricity">Electricity</option>
+                            <option value="Waste Management">Waste Management</option>
+                            <option value="Public Safety">Public Safety</option>
+                            <option value="Environment">Environment</option>
+                            <option value="Other">Other</option>
+                        </select>
+
+                    </div>
+
+                    <div class="extra-filter-item">
+
+                        <label for="priorityFilter">Priority</label>
+
+                        <select id="priorityFilter">
+                            <option value="All">All priorities</option>
+                            <option value="High">High</option>
+                            <option value="Normal">Normal</option>
+                            <option value="Low">Low</option>
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- COMPLAINT LIST AND DETAILS -->
+                <div class="complaints-layout" id="complaintsLayout">
+
+                    <!-- LEFT: COMPLAINT LIST -->
+                    <div class="complaints-list-panel">
+
+                        <div class="complaints-list-heading">
+
+                            <p>
+                                <strong id="complaintsCount">0</strong>
+                                complaints found
+                            </p>
+
+                            <select id="sortComplaints" aria-label="Sort complaints">
+                                <option value="newest">Newest first</option>
+                                <option value="oldest">Oldest first</option>
+                            </select>
+
+                        </div>
+
+                        <!-- DYNAMIC COMPLAINT LIST -->
+                        <div class="complaint-list" id="complaintList">
+
+                            <div class="complaints-empty-state">
+
+                                <i data-lucide="file-text"></i>
+
+                                <h3>No complaints yet</h3>
+
+                                <p>
+                                    Your submitted complaints will appear here.
+                                </p>
+
+                                <a href="report.html" class="empty-report-link">
+                                    Create a report
+                                </a>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- RIGHT: COMPLAINT DETAILS -->
+                    <aside class="complaint-details-panel" id="complaintDetailsPanel">
+
+                        <!-- EMPTY DETAILS -->
+                        <div class="details-empty-state" id="detailsEmptyState">
+
+                            <div class="details-empty-icon">
+                                <i data-lucide="file-text"></i>
+                            </div>
+
+                            <h3>Select a complaint</h3>
+
+                            <p>
+                                Choose any report to view its details,
+                                department and resolution timeline.
+                            </p>
+
+                        </div>
+
+
+                        <!-- SELECTED COMPLAINT DETAILS -->
+                        <div class="complaint-details-content"
+                             id="complaintDetailsContent"
+                             hidden>
+
+                            <span class="complaint-report-id" id="detailsReportId"></span>
+
+                            <h2 id="detailsTitle"></h2>
+
+                            <p class="details-description" id="detailsDescription"></p>
+
+                            <div class="details-divider"></div>
+
+
+                            <!-- STATUS AND PRIORITY -->
+                            <div class="details-info-grid">
+
+                                <div>
+                                    <span class="details-label">STATUS</span>
+                                    <span class="details-status" id="detailsStatus">
+                                        Pending
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <span class="details-label">PRIORITY</span>
+                                    <span class="details-priority" id="detailsPriority">
+                                        Normal
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <span class="details-label">CATEGORY</span>
+                                    <strong id="detailsCategory"></strong>
+                                </div>
+
+                                <div>
+                                    <span class="details-label">DEPARTMENT</span>
+                                    <strong id="detailsDepartment"></strong>
+                                </div>
+
+                            </div>
+
+
+                            <div class="details-divider"></div>
+
+
+                            <!-- LOCATION -->
+                            <div class="details-location">
+
+                                <div class="details-location-icon">
+                                    <i data-lucide="map-pin"></i>
+                                </div>
+
+                                <div>
+                                    <span class="details-label">LOCATION</span>
+                                    <strong id="detailsLocation"></strong>
+                                </div>
+
+                            </div>
+
+
+                            <!-- UPDATE STATUS (department / stakeholder roles only) -->
+                            <div class="status-update-box" id="statusUpdateBox" hidden>
+                                <label for="statusUpdateSelect">Update status</label>
+                                <div class="status-update-row">
+                                    <select id="statusUpdateSelect">
+                                        <option value="Pending">Pending</option>
+                                        <option value="In Progress">In Progress</option>
+                                        <option value="Resolved">Resolved</option>
+                                    </select>
+                                    <button type="button" id="statusUpdateBtn">Save</button>
+                                </div>
+                            </div>
+
+
+                            <!-- PHOTO -->
+                            <div class="details-photo-section"
+                                 id="detailsPhotoSection"
+                                 hidden>
+
+                                <h3>Uploaded photo</h3>
+
+                                <img id="detailsPhoto"
+                                     src=""
+                                     alt="Complaint uploaded photo">
+
+                            </div>
+
+
+                            <!-- RESOLUTION PROGRESS -->
+                            <div class="resolution-section">
+
+                                <h3>Resolution progress</h3>
+
+                                <div class="details-progress-track">
+
+                                    <div class="details-progress-fill"
+                                         id="detailsProgressBar"
+                                         style="width: 0%">
+                                    </div>
+
+                                </div>
+
+                                <p class="details-progress-text">
+                                    <strong id="detailsProgressPercent">0%</strong>
+                                    complete
+                                </p>
+
+                            </div>
+
+
+                            <!-- TIMELINE -->
+                            <div class="resolution-timeline">
+
+                                <div class="timeline-item completed">
+
+                                    <span class="timeline-dot"></span>
+
+                                    <div>
+                                        <h4>Report received</h4>
+                                        <p id="timelineReportedDate">Report submitted</p>
+                                    </div>
+
+                                </div>
+
+
+                                <div class="timeline-item">
+
+                                    <span class="timeline-dot"></span>
+
+                                    <div>
+                                        <h4>Department assigned</h4>
+                                        <p id="timelineDepartment">Awaiting assignment</p>
+                                    </div>
+
+                                </div>
+
+
+                                <div class="timeline-item">
+
+                                    <span class="timeline-dot"></span>
+
+                                    <div>
+                                        <h4 id="timelineWorkTitle">Work in progress</h4>
+                                        <p id="timelineWorkDescription">Awaiting progress update</p>
+                                    </div>
+
+                                </div>
+
+
+                                <div class="timeline-item"
+                                     id="timelineResolvedItem"
+                                     hidden>
+
+                                    <span class="timeline-dot"></span>
+
+                                    <div>
+                                        <h4>Resolved</h4>
+                                        <p id="timelineResolvedDate">Issue resolved</p>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
+                            <!-- CITIZEN QUESTIONS & SUGGESTIONS -->
+                            <section class="citizen-inputs-section">
+
+                                <div class="citizen-inputs-header">
+
+                                    <div class="citizen-inputs-title">
+                                        <span class="citizen-inputs-icon">
+                                            <i data-lucide="messages-square"></i>
+                                        </span>
+
+                                        <div>
+                                            <h3>Citizen Questions &amp; Suggestions</h3>
+                                            <p id="citizenInputSubtitle">
+                                                Suggestions and questions linked to this complaint
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <span class="citizen-inputs-count" id="citizenInputCount">0</span>
+
+                                </div>
+
+                                <div id="citizenInputsList">
+                                    <p class="empty-input-message">No questions or suggestions yet.</p>
+                                </div>
+
+                                <div class="add-citizen-input" hidden>
+
+                                    <h3>Share your input</h3>
+
+                                    <button type="button" id="toggleCitizenInput">
+                                        <i data-lucide="plus"></i>
+                                        Suggestion / Question
+                                    </button>
+
+                                    <div id="citizenInputForm" hidden>
+
+                                        <textarea id="citizenInputText" rows="4"
+                                                  placeholder="Enter your suggestion or question..."></textarea>
+
+                                        <div class="citizen-form-actions">
+                                            <button type="button" id="cancelCitizenInput">Cancel</button>
+                                            <button type="button" id="submitCitizenInput">Submit</button>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </section>
+
+                        </div>
+
+                    </aside>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <script src="shell.js"></script>
+    <script src="complaints.js"></script>
+
+</body>
+
+</html>

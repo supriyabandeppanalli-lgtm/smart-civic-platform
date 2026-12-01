@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Civic | Overview</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="shell.css">
+
+    <!-- Icons and Charts -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-logo">
+                <i data-lucide="chart-no-axes-column-increasing"></i>
+            </div>
+            <div>
+                <h2>Smart Civic</h2>
+                <p>PROBLEM SOLVING</p>
+            </div>
+        </div>
+
+        <p class="menu-label">WORKSPACE</p>
+
+        <nav class="side-nav">
+            <a href="dashboard.html" class="nav-link active">
+                <i data-lucide="layout-grid"></i>
+                <span>Overview</span>
+            </a>
+
+            <a href="report.html" class="nav-link">
+                <i data-lucide="plus"></i>
+                <span>Report a problem</span>
+            </a>
+
+            <a href="complaints.html" class="nav-link">
+                <i data-lucide="file-text"></i>
+                <span>Complaints</span>
+                <span class="nav-count" id="sidebarComplaintCount">0</span>
+            </a>
+
+            <a href="collaboration.html" class="nav-link">
+                <i data-lucide="users"></i>
+                <span>Collaboration</span>
+            </a>
+        </nav>
+
+        <div class="community-section">
+            <p class="menu-label">COMMUNITY</p>
+
+            <div class="impact-card">
+                <div class="impact-title">
+                    <span class="green-dot"></span>
+                    Community impact
+                </div>
+
+                <div class="impact-values">
+                    <div>
+                        <h3 id="communityResolved">0</h3>
+                        <p>Resolved</p>
+                    </div>
+                    <div>
+                        <h3 id="communityOnTime">--</h3>
+                        <p>On time</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="user-avatar" id="sidebarAvatar">U</div>
+
+            <div class="user-details">
+                <h4 id="sidebarName">User</h4>
+                <p id="sidebarRole">Citizen</p>
+            </div>
+
+            <button id="logoutBtn" class="logout-button" title="Logout">
+                <i data-lucide="log-out"></i>
+            </button>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <h2>Overview</h2>
+                <p id="currentDate">Loading date...</p>
+            </div>
+
+            <div class="topbar-actions">
+
+                <button class="notification-button" id="notificationBtn"
+                        title="Notifications">
+                    <i data-lucide="bell"></i>
+                    <span class="notification-dot" id="notificationDot"></span>
+                </button>
+
+                <a href="report.html" class="new-report-button">
+                    <i data-lucide="plus"></i>
+                    New report
+                </a>
+
+                <div class="profile-menu-container">
+
+    <button class="top-avatar" id="topAvatar" title="Profile menu">
+        U
+    </button>
+
+    <div class="profile-dropdown" id="profileDropdown">
+
+        <a href="my-profile.html">Profile</a>
+
+        <button type="button" id="changePasswordBtn">
+            Change Password
+        </button>
+
+        <button type="button" id="profileLogoutBtn">
+            Log Out
+        </button>
+
+    </div>
+
+</div>
+
+            </div>
+
+            <div class="notification-panel" id="notificationPanel">
+                <div class="notification-panel-heading">
+                    <h3>Notifications</h3>
+                    <button id="closeNotifications" title="Close">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                <div id="notificationList">
+                    <p class="no-notifications">No new notifications.</p>
+                </div>
+            </div>
+
+        </header>
+
+
+        <!-- WELCOME -->
+        <section class="welcome-section">
+
+            <div>
+                <p class="eyebrow">COMMUNITY OVERVIEW</p>
+
+                <h1><span id="greeting">Good morning</span>, <span id="welcomeName">User</span>.</h1>
+
+                <p class="welcome-description">
+                    Here's what's happening in your community today.
+                </p>
+            </div>
+
+            <div class="neighbors">
+                <div class="neighbor-avatars">
+                    <span>MC</span>
+                    <span>LW</span>
+                    <span>AP</span>
+                    <span>+8</span>
+                </div>
+                <div>
+                    <h4>Community members</h4>
+                    <p>Working together</p>
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="stats-grid">
+
+            <div class="stat-card" data-status="All">
+                <div class="stat-top">
+                    <div class="stat-icon blue">
+                        <i data-lucide="file-text"></i>
+                    </div>
+                    <span class="trend green-trend">Total</span>
+                </div>
+                <p>Total complaints</p>
+                <h2 id="totalComplaints">0</h2>
+            </div>
+
+            <div class="stat-card" data-status="Pending">
+                <div class="stat-top">
+                    <div class="stat-icon orange">
+                        <i data-lucide="clock"></i>
+                    </div>
+                    <span class="trend">Pending</span>
+                </div>
+                <p>Pending review</p>
+                <h2 id="pendingComplaints">0</h2>
+            </div>
+
+            <div class="stat-card" data-status="In Progress">
+                <div class="stat-top">
+                    <div class="stat-icon purple">
+                        <i data-lucide="chart-no-axes-column-increasing"></i>
+                    </div>
+                    <span class="trend green-trend">Active</span>
+                </div>
+                <p>In progress</p>
+                <h2 id="progressComplaints">0</h2>
+            </div>
+
+            <div class="stat-card" data-status="Resolved">
+                <div class="stat-top">
+                    <div class="stat-icon green">
+                        <i data-lucide="check"></i>
+                    </div>
+                    <span class="trend green-trend">Completed</span>
+                </div>
+                <p>Resolved</p>
+                <h2 id="resolvedComplaints">0</h2>
+            </div>
+
+        </section>
+
+
+        <!-- CHARTS -->
+        <section class="charts-grid">
+
+            <div class="panel activity-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Resolution activity</h3>
+                        <p>Complaints over time</p>
+                    </div>
+
+                    <select id="periodSelect">
+                        <option value="year">This year</option>
+                        <option value="6" selected>Last 6 months</option>
+                        <option value="3weeks">Last 3 weeks</option>
+                    </select>
+                </div>
+
+                <div class="line-chart-container">
+                    <canvas id="activityChart"></canvas>
+                </div>
+
+                <div class="chart-footer">
+                    <span><i class="legend-dot reported"></i> Reported</span>
+                    <span><i class="legend-dot resolved"></i> Resolved</span>
+                    <span class="resolution-time">
+                        Avg. resolution time: <strong id="averageTime">--</strong>
+                    </span>
+                </div>
+
+            </div>
+
+
+            <div class="panel category-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Issues by category</h3>
+                        <p>Distribution of reported issues</p>
+                    </div>
+
+                    <button class="more-button" id="categoryMoreBtn"
+                            title="View category details">
+                        <i data-lucide="more-horizontal"></i>
+                    </button>
+                </div>
+
+                <div class="donut-content">
+
+                    <div class="donut-wrapper">
+                        <canvas id="categoryChart"></canvas>
+                        <div class="donut-center">
+                            <h2 id="categoryTotal">0</h2>
+                            <p>Total</p>
+                        </div>
+                    </div>
+
+                    <div class="category-legend" id="categoryLegend"></div>
+
+                </div>
+
+                <p class="category-hint" id="categoryHint">
+                    Select a category to view its reports.
+                </p>
+
+            </div>
+
+        </section>
+
+
+        <!-- RECENT REPORTS + NOTIFICATIONS -->
+        <section class="bottom-grid">
+
+            <div class="panel reports-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Recent reports</h3>
+                        <p>Latest activity across your community</p>
+                    </div>
+
+                    <a href="complaints.html" class="view-all">
+                        View all <i data-lucide="arrow-right"></i>
+                    </a>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>REPORT</th>
+                                <th>CATEGORY</th>
+                                <th>PRIORITY</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="recentReports">
+                            <tr>
+                                <td colspan="4" class="empty-row">
+                                    No reports submitted yet.
+                                    <br>
+                                    <a href="report.html">Create your first report</a>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+
+            <div class="panel notifications-panel">
+
+                <div class="panel-heading">
+                    <div>
+                        <h3>Notifications</h3>
+                        <p>Recent updates for you</p>
+                    </div>
+
+                    <span class="new-badge" id="newNotificationCount">0 new</span>
+                </div>
+
+                <div id="recentNotifications">
+                    <p class="empty-notification">No recent updates.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+<script src="shell.js"></script>
+<script src="dashboard.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,287 @@
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f3f6fc;
+    padding: 35px 15px;
+    color: #17243b;
+}
+
+.profile-card {
+    max-width: 750px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 3px 15px #10204012;
+}
+
+.back-link {
+    color: #1762ff;
+    text-decoration: none;
+    font-size: 13px;
+}
+
+.profile-heading {
+    text-align: center;
+    padding: 30px 0;
+    border-bottom: 1px solid #e8edf4;
+    margin-bottom: 25px;
+}
+
+.avatar-wrap {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 15px;
+}
+
+.avatar {
+    width: 96px;
+    height: 96px;
+    background: #1762ff;
+    color: white;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    border: 3px solid #e6eeff;
+}
+
+.avatar-edit {
+    position: absolute;
+    right: -2px;
+    bottom: 0;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: #1762ff;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.avatar-edit:hover {
+    background: #0d4fd6;
+}
+
+.photo-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+.photo-actions button {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid #d3dbe8;
+    background: #fff;
+    color: #1762ff;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.photo-actions button:hover {
+    background: #f3f7ff;
+}
+
+#removePhotoBtn {
+    color: #dc2626;
+}
+
+.photo-message {
+    min-height: 16px;
+    font-size: 12px;
+}
+
+.profile-heading h1 {
+    font-size: 23px;
+}
+
+.profile-heading p {
+    color: #71839f;
+    margin-top: 7px;
+    font-size: 13px;
+}
+
+.profile-card h2 {
+    font-size: 17px;
+    margin-bottom: 20px;
+}
+
+.details-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 17px;
+}
+
+.detail-item {
+    background: #f7f9fd;
+    padding: 15px;
+    border-radius: 9px;
+    overflow-wrap: anywhere;
+}
+
+.detail-item p {
+    color: #8292a9;
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+.detail-item h3 {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.profile-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.profile-actions a {
+    padding: 12px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.edit-button {
+    background: #1762ff;
+    color: white;
+}
+
+.back-button {
+    background: #edf2fa;
+    color: #34445e;
+}
+
+@media(max-width: 550px) {
+    .details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ---------- MY REPORTS ---------- */
+
+.my-reports {
+    margin-top: 35px;
+    padding-top: 28px;
+    border-top: 1px solid #e8edf4;
+}
+
+.my-reports-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.my-reports-header h2 {
+    margin-bottom: 0;
+}
+
+.my-reports-header span {
+    min-width: 26px;
+    height: 26px;
+    padding: 0 8px;
+    border-radius: 13px;
+    background: #1762ff;
+    color: #fff;
+    font-size: 12px;
+    font-weight: bold;
+    display: grid;
+    place-items: center;
+}
+
+#myReportsList {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.my-report-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 15px 17px;
+    background: #f7f9fd;
+    border: 1px solid #e6ecf6;
+    border-left: 4px solid #1762ff;
+    border-radius: 10px;
+    text-decoration: none;
+    color: inherit;
+    transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.my-report-item:hover {
+    box-shadow: 0 4px 14px rgba(23, 98, 255, 0.12);
+    transform: translateY(-1px);
+}
+
+.my-report-id {
+    font-size: 10px;
+    font-weight: bold;
+    color: #1762ff;
+}
+
+.my-report-main h3 {
+    font-size: 14px;
+    margin: 5px 0;
+    overflow-wrap: anywhere;
+}
+
+.my-report-main p {
+    font-size: 11px;
+    color: #8292a9;
+}
+
+.my-report-status {
+    flex-shrink: 0;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+    background: #fff3e0;
+    color: #d97706;
+}
+
+.my-report-status.in-progress {
+    background: #e6eeff;
+    color: #1762ff;
+}
+
+.my-report-status.resolved {
+    background: #e6f9f1;
+    color: #059669;
+}
+
+.my-reports-empty {
+    padding: 22px;
+    text-align: center;
+    font-size: 13px;
+    color: #8292a9;
+    background: #f7f9fd;
+    border: 1px dashed #d3dbe8;
+    border-radius: 10px;
+}
+
+.my-reports-empty a {
+    color: #1762ff;
+    font-weight: bold;
+}

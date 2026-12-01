@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Civic | Report a Problem</title>
+
+    <link rel="stylesheet" href="dashboard.css">
+    <link rel="stylesheet" href="report.css">
+    <link rel="stylesheet" href="shell.css">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-logo">
+                <i data-lucide="chart-no-axes-column-increasing"></i>
+            </div>
+            <div>
+                <h2>Smart Civic</h2>
+                <p>PROBLEM SOLVING</p>
+            </div>
+        </div>
+
+        <p class="menu-label">WORKSPACE</p>
+
+        <nav class="side-nav">
+
+            <a href="dashboard.html" class="nav-link">
+                <i data-lucide="layout-grid"></i>
+                <span>Overview</span>
+            </a>
+
+            <a href="report.html" class="nav-link active">
+                <i data-lucide="plus"></i>
+                <span>Report a problem</span>
+            </a>
+
+            <a href="complaints.html" class="nav-link">
+                <i data-lucide="file-text"></i>
+                <span>Complaints</span>
+                <span class="nav-count" id="sidebarComplaintCount">0</span>
+            </a>
+
+            <a href="collaboration.html" class="nav-link">
+                <i data-lucide="users"></i>
+                <span>Collaboration</span>
+            </a>
+        </nav>
+
+        <div class="community-section">
+        <p class="menu-label">COMMUNITY</p>
+
+        <div class="impact-card">
+            <h4>
+                <span class="impact-dot"></span>
+                Community impact
+            </h4>
+
+            <div class="impact-stats">
+                <div>
+                    <strong id="communityResolved">0</strong>
+                    <span>Resolved</span>
+                </div>
+
+                <div>
+                    <strong id="communityOnTime">--</strong>
+                    <span>On time</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+        <div class="sidebar-user">
+            <div class="user-avatar" id="sidebarAvatar">U</div>
+
+            <div class="user-details">
+                <h4 id="sidebarName">User</h4>
+                <p id="sidebarRole">Citizen</p>
+            </div>
+
+            <button class="logout-button" id="logoutBtn" type="button">
+            </button>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div>
+                <h2>Report a Problem</h2>
+                <p id="currentDate">Report civic issues in your area</p>
+            </div>
+
+            <div class="topbar-actions">
+
+                <button class="notification-button" id="notificationBtn" type="button">
+                    <i data-lucide="bell"></i>
+                    <span class="notification-dot" id="notificationDot"></span>
+                </button>
+
+                <a href="report.html" class="new-report-button">
+                    <i data-lucide="plus"></i>
+                    New report
+                </a>
+
+                
+<div class="profile-menu-container">
+
+    <button class="top-avatar" id="topAvatar" type="button"
+            title="Profile menu">
+        U
+    </button>
+
+    <div class="profile-dropdown" id="profileDropdown">
+
+        <a href="my-profile.html">Profile</a>
+
+        <button type="button" id="changePasswordBtn">
+            Change Password
+        </button>
+
+        <button type="button" id="profileLogoutBtn">
+            Log Out
+        </button>
+
+    </div>
+
+</div>
+
+
+            </div>
+
+            <div class="notification-panel" id="notificationPanel" hidden>
+                <h3>Notifications</h3>
+                <p>No new notifications.</p>
+            </div>
+
+        </header>
+
+
+        <!-- REPORT CONTENT -->
+        <section class="report-content">
+
+            <div class="report-heading">
+                <div>
+                    <h1>Report a Problem</h1>
+                    <p>Help make your community better by reporting civic issues.</p>
+                </div>
+            </div>
+
+
+            <!-- PROGRESS STEPS -->
+            <div class="report-progress">
+
+                <div class="report-step active">
+                    <span class="step-dot" id="dot1">1</span>
+                    <span>Report Details</span>
+                </div>
+
+                <div class="step-line" id="line1"></div>
+
+                <div class="report-step">
+                    <span class="step-dot" id="dot2">2</span>
+                    <span>AI Review</span>
+                </div>
+
+                <div class="step-line" id="line2"></div>
+
+                <div class="report-step">
+                    <span class="step-dot" id="dot3">3</span>
+                    <span>Submitted</span>
+                </div>
+
+            </div>
+
+
+            <!-- FORM STAGE -->
+            <section id="formStage" class="report-grid">
+
+                <div class="report-panel">
+
+                    <div class="panel-heading">
+                        <h2>Problem Details</h2>
+                        <p>Provide the details of the civic issue.</p>
+                    </div>
+
+
+                    <form id="reportForm">
+
+                        <!-- 1. PROBLEM TITLE -->
+                        <div class="form-group">
+                            <label for="title">
+                                Problem Title <span class="required-star">*</span>
+                            </label>
+
+                            <input
+                                type="text"
+                                id="title"
+                                name="title"
+                                placeholder="Eg: Damaged road near my area"
+                                required
+                            >
+                        </div>
+
+
+                        <!-- 2. DESCRIPTION -->
+                        <div class="form-group">
+                            <!-- Description -->
+                        <label for="description">
+                            Description <span class="required-star">*</span>
+                        </label>
+
+                            <textarea
+                                id="description"
+                                name="description"
+                                rows="4"
+                                maxlength="500"
+                                placeholder="Explain the problem in detail..."
+                                required
+                            ></textarea>
+
+                            <div class="character-count">
+                                <span id="charCount">0</span>/500
+                            </div>
+                        </div>
+
+
+                        <!-- 3. AI CATEGORY SUGGESTION -->
+                        <div class="form-group">
+                            <label>AI Category Suggestion</label>
+
+                            <div class="ai-suggestion" id="categorySuggestion" hidden>
+
+                                <div class="ai-icon">
+                                    <i data-lucide="sparkles"></i>
+                                </div>
+
+                                <div class="ai-suggestion-content">
+                                    <h3>AI Detected Category</h3>
+
+                                    <p>
+                                        Suggested Category:
+                                        <strong id="suggestionText">Not detected</strong>
+                                    </p>
+
+                                    <p>
+                                        Related Department:
+                                        <strong id="aiDepartment">Not detected</strong>
+                                    </p>
+                                </div>
+
+                                <span class="ai-status">
+                                    <i data-lucide="check-circle"></i>
+                                    Auto selected
+                                </span>
+
+                            </div>
+
+                            <p class="ai-help-text">
+                                AI will suggest a suitable category based on your problem details.
+                            </p>
+                        </div>
+
+
+                        <!-- 4. CATEGORY OPTIONS -->
+                        <div class="form-group">
+
+                        <label>
+                            Category <span class="required-star">*</span>
+                        </label>
+
+                            <input
+                                type="hidden"
+                                id="category"
+                                name="category"
+                                required
+                            >
+
+                            <div class="category-options">
+
+                                <button type="button" class="category-option" data-category="Roads">
+                                    <i data-lucide="road"></i>
+                                    <span>Roads</span>
+                                </button>
+
+                                <button type="button" class="category-option" data-category="Water Supply">
+                                    <i data-lucide="droplets"></i>
+                                    <span>Water Supply</span>
+                                </button>
+
+                                <button type="button" class="category-option" data-category="Electricity">
+                                    <i data-lucide="zap"></i>
+                                    <span>Electricity</span>
+                                </button>
+
+                                <button type="button" class="category-option" data-category="Waste Management">
+                                    <i data-lucide="recycle"></i>
+                                    <span>Waste Management</span>
+                                </button>
+
+                                <button type="button" class="category-option" data-category="Public Safety">
+                                    <i data-lucide="shield-check"></i>
+                                    <span>Public Safety</span>
+                                </button>
+
+                                <button type="button" class="category-option" data-category="Environment">
+                                    <i data-lucide="trees"></i>
+                                    <span>Environment</span>
+                                </button>
+
+                                <button type="button" class="category-option" data-category="Other">
+                                    <i data-lucide="circle-help"></i>
+                                    <span>Other</span>
+                                </button>
+
+                            </div>
+                        </div>
+
+
+                        <!-- 5. LOCATION -->
+                        <div class="form-group">
+
+                        <label for="location">
+                            Location <span class="required-star">*</span>
+                        </label>
+
+
+                            <div class="location-input">
+                                <i data-lucide="map-pin"></i>
+
+                                <input
+                                    type="text"
+                                    id="location"
+                                    name="location"
+                                    placeholder="Enter your location"
+                                    required
+                                >
+                            </div>
+
+                        </div>
+
+
+                        <!-- 6. PHOTO UPLOAD -->
+                        <div class="form-group">
+
+                            <label for="photo">Photo Upload</label>
+
+                            <label class="upload-box" for="photo">
+
+                                <div class="upload-icon">
+                                    <i data-lucide="cloud-upload"></i>
+                                </div>
+
+                                <h3>Upload Problem Photo</h3>
+
+                                <p>Click to browse or drag and drop your image here</p>
+
+                                <span>JPG, JPEG or PNG</span>
+
+                                <input
+                                    type="file"
+                                    id="photo"
+                                    name="photo"
+                                    accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+                                >
+
+                                <div id="fileLabel" class="file-label">
+                                    No file selected
+                                </div>
+
+                            </label>
+
+                        </div>
+
+
+                        <!-- CONTINUE BUTTON -->
+                        <button type="submit" class="continue-button">
+                            Continue to Review
+                            <i data-lucide="arrow-right"></i>
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- RIGHT SIDE ASSISTANCE -->
+                <aside class="report-aside">
+
+                    <div class="assistance-card">
+
+                        <div class="assistance-icon">
+                            <i data-lucide="sparkles"></i>
+                        </div>
+
+                        <h2>Smart Assistance</h2>
+
+                        <p>
+                            Our smart system helps identify the correct category
+                            and department for your reported problem.
+                        </p>
+
+                        <div class="detection-card">
+
+                            <h4>Category Detection</h4>
+
+                            <p id="aiCategory">Waiting for problem details...</p>
+
+                            <div class="detection-divider"></div>
+
+                            <h4>Related Department</h4>
+
+                            <p id="aiDepartmentPreview">Waiting for detection...</p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="reporting-tip">
+
+                        <div class="tip-icon">
+                            <i data-lucide="lightbulb"></i>
+                        </div>
+
+                        <h3>Reporting Tip</h3>
+
+                        <p>
+                            Provide a clear description and upload a photo
+                            to help the concerned department understand the issue.
+                        </p>
+
+                    </div>
+
+                </aside>
+
+            </section>
+
+
+           
+            <!-- REVIEW STAGE -->
+            
+<!-- REVIEW STAGE -->
+<section id="reviewStage" class="stage-panel ai-review-stage" hidden>
+
+    <!-- HEADER -->
+    <div class="review-top-heading">
+        <div class="review-heading-icon">
+            <i data-lucide="sparkles"></i>
+        </div>
+        <div>
+            <h2>AI analysis complete</h2>
+            <p>Review the suggestions before submitting.</p>
+        </div>
+    </div>
+
+    <!-- SUCCESS MESSAGE -->
+    <div class="review-success-message">
+        <i data-lucide="check"></i>
+        <div>
+            <strong>Your report is ready</strong>
+            <p>We've checked your report details and identified the responsible team.</p>
+        </div>
+    </div>
+
+    <!-- REPORT SUMMARY HEADING -->
+    <div class="review-summary-heading">
+        <h3>Report summary</h3>
+        <button type="button" id="editDetails" class="review-edit-button">
+    Edit details
+</button>
+    </div>
+
+    <!-- REPORT SUMMARY -->
+    <div class="review-summary-card">
+
+        <h3 id="reviewTitle"></h3>
+
+        <p id="reviewDescription"></p>
+
+        <div class="review-summary-tags">
+            <span class="review-category-tag" id="reviewCategory"></span>
+
+            <span class="review-location-tag">
+                <i data-lucide="map-pin"></i>
+                <span id="reviewLocation"></span>
+            </span>
+        </div>
+
+    </div>
+
+    <!-- PRIORITY AND DEPARTMENT -->
+    <div class="review-info-grid">
+
+        <!-- PRIORITY -->
+        <div class="review-info-card">
+
+            <div class="review-info-icon priority-icon">
+                <i data-lucide="clock"></i>
+            </div>
+
+            <div class="review-info-content">
+                <div class="review-info-label">
+                    <span>PRIORITY ANALYSIS</span>
+                    <strong id="reviewConfidence">85% confidence</strong>
+                </div>
+
+                <h3 id="reviewPriority">Normal priority</h3>
+
+                <p id="priorityExplanation">
+                    Your report has been assessed based on the problem details.
+                </p>
+            </div>
+
+        </div>
+
+        <!-- DEPARTMENT -->
+        <div class="review-info-card">
+
+            <div class="review-info-icon department-icon">
+                <i data-lucide="shield-check"></i>
+            </div>
+
+            <div class="review-info-content">
+                <div class="review-info-label">
+                    <span>RECOMMENDED DEPARTMENT</span>
+                    <strong class="auto-route-label">Auto-route</strong>
+                </div>
+
+                <h3 id="reviewDepartment"></h3>
+
+                <p id="departmentDescription">
+                    Recommended department for your complaint.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SIMILAR REPORTS -->
+    <div class="review-similar-card">
+
+        <div class="similar-heading">
+            <div class="similar-icon">
+                <i data-lucide="search"></i>
+            </div>
+
+            <div>
+                <h3>Similar reports nearby</h3>
+                <p id="similarReportMessage">
+                    No verified nearby similar-report data is available yet.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- HIDDEN PREVIEW ELEMENTS REQUIRED BY report.js -->
+    <div class="review-hidden-preview" aria-hidden="true">
+        <span id="reviewCategoryPreview"></span>
+        <span id="reviewDepartmentPreview"></span>
+    </div>
+
+    <!-- BOTTOM BUTTONS -->
+    <div class="review-bottom-actions">
+
+        <button type="button" id="reviewBackButton" class="review-back-button">
+            <i data-lucide="arrow-left"></i>
+            Back
+        </button>
+
+        <button type="button" id="submitReport" class="review-submit-button">
+            Submit report
+            <i data-lucide="arrow-right"></i>
+        </button>
+
+    </div>
+
+</section>
+
+
+
+
+            <!-- SUBMITTED STAGE -->
+            <section id="submittedStage" class="stage-panel submitted-panel" hidden>
+
+                <div class="success-icon">
+                    <i data-lucide="check-circle"></i>
+                </div>
+
+                <h2>Report Submitted Successfully!</h2>
+
+                <p>Your civic complaint has been submitted.</p>
+
+
+                <div class="report-id-card">
+
+                    <span>Your Report ID</span>
+
+                    <strong id="submittedId">SC-000000</strong>
+
+                    <button type="button" id="copyReportId" class="copy-id-button">
+                        <i data-lucide="copy"></i>
+                        Copy ID
+                    </button>
+
+                </div>
+
+
+                <div class="submitted-details">
+
+                    <div>
+                        <span>Department</span>
+                        <strong id="submittedDept">-</strong>
+                    </div>
+
+                    <div>
+                        <span>Status</span>
+                        <strong>Submitted</strong>
+                    </div>
+
+                </div>
+
+
+                <div class="progress-timeline">
+
+                    <div class="timeline-item completed">
+                        <span class="timeline-dot"></span>
+                        <div>
+                            <strong>Report Submitted</strong>
+                            <p>Your complaint has been received.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <span class="timeline-dot"></span>
+                        <div>
+                            <strong>Under Review</strong>
+                            <p>The department will review your complaint.</p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-item">
+                        <span class="timeline-dot"></span>
+                        <div>
+                            <strong>Resolution</strong>
+                            <p>The issue will be addressed.</p>
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="submitted-actions">
+
+                    <button type="button" id="trackReport" class="continue-button">
+                        Track My Report
+                        <i data-lucide="arrow-right"></i>
+                    </button>
+
+                    <button type="button" id="newReport" class="secondary-button">
+                        <i data-lucide="plus"></i>
+                        Create New Report
+                    </button>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="shell.js"></script>
+<script src="report.js"></script>
+
+<script>
+    if (window.lucide) {
+        lucide.createIcons();
+    }
+</script>
+
+</body>
+</html>
