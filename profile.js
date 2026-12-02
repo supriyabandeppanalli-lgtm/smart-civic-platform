@@ -44,6 +44,40 @@ function addSection(title) {
   roleFields.appendChild(heading);
 }
 
+// Citizen Only Details
+if (role.trim().toLowerCase() === "citizen") {
+
+  addSection("Citizen Identity Details");
+
+  addField("Aadhaar Card Number", "aadhaarNumber", "text", false);
+  addField("PAN Card Number", "panNumber", "text", false);
+
+  // Aadhaar validation
+  const aadhaarInput = roleFields.querySelector(
+    'input[name="aadhaarNumber"]'
+  );
+
+  aadhaarInput.maxLength = 12;
+  aadhaarInput.minLength = 12;
+  aadhaarInput.inputMode = "numeric";
+  aadhaarInput.pattern = "[0-9]{12}";
+  aadhaarInput.placeholder = "Enter 12-digit Aadhaar number";
+
+  // PAN validation
+  const panInput = roleFields.querySelector(
+    'input[name="panNumber"]'
+  );
+
+  panInput.maxLength = 10;
+  panInput.minLength = 10;
+  panInput.pattern = "[A-Z]{5}[0-9]{4}[A-Z]";
+  panInput.placeholder = "Enter PAN number";
+
+  panInput.addEventListener("input", function () {
+    this.value = this.value.toUpperCase();
+  });
+}
+
 // Academia roles
 const academiaRoles = [
   "Students",
