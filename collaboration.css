@@ -790,11 +790,26 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    width: 100%;
+    padding: 8px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+    background: none;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.stakeholder-item:hover {
+    background: #f3f7ff;
+    border-color: #d5e2f7;
 }
 
 .stakeholder-avatar {
-    width: 31px;
-    height: 31px;
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
     border-radius: 50%;
     display: flex;
     justify-content: center;
@@ -811,14 +826,30 @@
     gap: 4px;
 }
 
-.stakeholder-details strong {
-    color: #25334a;
-    font-size: 11px;
+.stakeholder-avatar.department {
+    background: #e7f8f1;
+    color: #0b8a62;
 }
 
-.stakeholder-details span {
+.stakeholder-details {
+    min-width: 0;
+    gap: 2px;
+}
+
+.stakeholder-details strong {
+    color: #25334a;
+    font-size: 12px;
+}
+
+.stakeholder-details .stakeholder-role {
+    color: #1762ff;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.stakeholder-details .stakeholder-note {
     color: #8292aa;
-    font-size: 9px;
+    font-size: 10px;
 }
 
 /* VIEW REPORT MODAL */
@@ -983,4 +1014,253 @@
     .collaboration-layout {
         grid-template-columns: 1fr;
     }
+}
+
+
+/* PERSON PROFILE CARD (click a stakeholder) */
+
+.person-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(10, 25, 48, 0.55);
+}
+
+.person-overlay.show {
+    display: flex;
+}
+
+.person-card {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    max-height: calc(100vh - 40px);
+    overflow-y: auto;
+    padding: 30px 24px 24px;
+    text-align: center;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.25);
+}
+
+.person-close {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    border: none;
+    background: none;
+    font-size: 26px;
+    line-height: 1;
+    color: #52647e;
+    cursor: pointer;
+}
+
+.person-photo {
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #eff5ff;
+    color: #1762ff;
+    font-size: 30px;
+    font-weight: 700;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 0 2px #d5e2f7;
+}
+
+.person-card h3 {
+    margin: 0;
+    font-size: 19px;
+    color: #17243a;
+}
+
+.person-role {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 4px 14px;
+    border-radius: 999px;
+    background: #dbe8ff;
+    color: #1762ff;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.person-rows {
+    margin-top: 20px;
+    text-align: left;
+}
+
+.person-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 10px 0;
+    border-top: 1px solid #edf0f5;
+    font-size: 13px;
+}
+
+.person-row span {
+    color: #8292aa;
+    flex-shrink: 0;
+}
+
+.person-row strong {
+    color: #25334a;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+
+/* "Reported" label (stakeholder list + person card) */
+
+.reported-badge {
+    display: inline-block;
+    margin-left: auto;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e7f8f1;
+    color: #0b8a62;
+    font-size: 10px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.person-card .reported-badge {
+    margin: 10px 0 0;
+}
+
+/* =========================================
+   PROBLEM PHOTO, MAP POP-UP, STAKEHOLDER JOIN
+========================================= */
+
+.context-photo {
+    display: block;
+    width: 100%;
+    max-height: 190px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #e3eaf4;
+    background: #edf3f8;
+}
+
+#openLocationBtn {
+    width: 100%;
+    justify-content: center;
+}
+
+#openLocationBtn:hover:not(:disabled) {
+    background: #f3f7ff;
+    border-color: #bcd1f7;
+}
+
+#openLocationBtn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+}
+
+.stakeholder-details .stakeholder-note {
+    line-height: 1.4;
+}
+
+/* Join button + status */
+
+
+.map-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 30, 55, 0.45);
+}
+
+.map-overlay.show {
+    display: flex;
+}
+
+
+/* Map pop-up */
+
+.map-card {
+    width: 100%;
+    max-width: 720px;
+    padding: 18px;
+    border-radius: 14px;
+    background: #ffffff;
+    box-shadow: 0 20px 50px rgba(15, 30, 55, 0.25);
+}
+
+.map-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.map-card-header h3 {
+    margin: 0 0 3px;
+    color: #25334a;
+    font-size: 15px;
+}
+
+.map-card-header p {
+    margin: 0;
+    color: #52647e;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.map-close {
+    border: none;
+    background: none;
+    color: #52647e;
+    font-size: 24px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.map-frame {
+    width: 100%;
+    height: 380px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #edf3f8;
+}
+
+.map-frame iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+}
+
+.map-open-link {
+    display: inline-block;
+    margin-top: 12px;
+    color: #1762ff;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.map-open-link:hover {
+    text-decoration: underline;
+}
+
+.person-contribution {
+    margin: 12px 0 0;
+    color: #52647e;
+    font-size: 12px;
+    line-height: 1.5;
+    text-align: center;
 }

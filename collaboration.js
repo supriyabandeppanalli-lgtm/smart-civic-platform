@@ -54,14 +54,15 @@ document.addEventListener("DOMContentLoaded", function () {
     const attachmentName = document.getElementById("attachmentName");
 
     const contextLocationName = document.getElementById("contextLocationName");
-    const locationMap = document.getElementById("locationMap");
+    const contextPhotoSection = document.getElementById("contextPhotoSection");
+    const contextPhoto = document.getElementById("contextPhoto");
+    const reportedByBox = document.getElementById("reportedByBox");
     const openLocationBtn = document.getElementById("openLocationBtn");
 
     const contextStatus = document.getElementById("contextStatus");
     const contextProgressText = document.getElementById("contextProgressText");
     const contextProgressBar = document.getElementById("contextProgressBar");
     const assignedTeam = document.getElementById("assignedTeam");
-    const stakeholderList = document.getElementById("stakeholderList");
 
     const viewReportBtn = document.getElementById("viewReportBtn");
     const reportModal = document.getElementById("reportModal");
@@ -111,6 +112,71 @@ document.addEventListener("DOMContentLoaded", function () {
         complaints = readStorage(REPORTS_KEY);
 
         collaborationMessages = readStorage(MESSAGES_KEY);
+
+    }
+
+    // =====================================
+    // MEMBER DIRECTORY (front-end demo)
+    // Remembers name, role and photo of everyone who logs in on this
+    // browser, so other people's cards can show a photo too.
+    // Aadhaar, PAN, IDs, e-mails and phone numbers are NEVER stored here.
+    // LATER: replace with a backend (MySQL) call.
+    // =====================================
+
+    const MEMBERS_KEY = "smartCivicMembers";
+    const LAST_REPORT_KEY = "smartCivicLastDiscussion";
+
+    function readMembers() {
+
+        try {
+            const data = JSON.parse(localStorage.getItem(MEMBERS_KEY) || "{}");
+            return data && typeof data === "object" ? data : {};
+        } catch (error) {
+            return {};
+        }
+
+    }
+
+    function memberKey(name) {
+        return String(name || "").trim().toLowerCase();
+    }
+
+    // Only safe, public details of the logged-in user: name, role, photo
+    function buildPublicCard() {
+
+        return {
+            name: userName,
+            role: userRole,
+            photo: window.SmartCivic.getPhoto ? window.SmartCivic.getPhoto() : ""
+        };
+
+    }
+
+    // Student / Faculty Member etc. (singular, easy to read)
+    function displayRole(role) {
+
+        const names = {
+            "Students": "Student",
+            "Research Scholars": "Research Scholar",
+            "Faculty Members": "Faculty Member"
+        };
+
+            return names[role] || role || "User";
+    }
+
+    function rememberCurrentUser() {
+
+        try {
+
+            const members = readMembers();
+
+            members[memberKey(userName)] = buildPublicCard();
+
+            localStorage.setItem(MEMBERS_KEY, JSON.stringify(members));
+
+        } catch (error) {
+            // storage full: the list still works without photos
+        }
 
     }
 
@@ -349,6 +415,12 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         if (!selectedComplaint) return;
+
+        try {
+            localStorage.setItem(LAST_REPORT_KEY, reportId);
+        } catch (error) {
+            // not important
+        }
 
         conversationEmpty.hidden = true;
         conversationContent.hidden = false;
@@ -1041,6 +1113,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
         };
 
+        rememberCurrentUser();
+
         collaborationMessages.push(newMessage);
 
         if (!saveMessages()) {
@@ -1063,6 +1137,9 @@ document.addEventListener("DOMContentLoaded", function () {
         renderMessages(getReportId(selectedComplaint));
 
         renderDiscussions(discussionSearch.value);
+
+        // messages never create stakeholders; just keep the panel fresh
+        renderStakeholders(selectedComplaint);
 
     }
 
@@ -1128,6 +1205,9 @@ document.addEventListener("DOMContentLoaded", function () {
     // ISSUE CONTEXT
     // =====================================
 
+    // Cards opened when someone clicks a person (Reported By / Stakeholder)
+    let stakeholderCards = {};
+
     function renderIssueContext(report) {
 
         const location = String(report.location || "").trim();
@@ -1139,8 +1219,36 @@ document.addEventListener("DOMContentLoaded", function () {
             Math.min(100, Number(report.progress) || 0)
         );
 
+        stakeholderCards = {};
+
+        // PROBLEM PHOTO (only when the reporter uploaded one)
+
+        if (report.photo) {
+
+            contextPhoto.src = report.photo;
+            contextPhotoSection.hidden = false;
+
+        } else {
+
+            contextPhoto.removeAttribute("src");
+            contextPhotoSection.hidden = true;
+
+        }
+
+        // REPORTED LOCATION: location is mandatory, so the map button is always shown
+
         contextLocationName.textContent =
             location || "Location unavailable";
+
+        openLocationBtn.disabled = !location;
+
+        openLocationBtn.onclick = function () {
+
+            if (location) openMapModal(location);
+
+        };
+
+        // STATUS / PROGRESS / TEAM
 
         contextStatus.textContent = status;
 
@@ -1156,50 +1264,9 @@ document.addEventListener("DOMContentLoaded", function () {
             report.department ||
             "Not assigned";
 
+        // REPORTED BY + STAKEHOLDERS
 
-        // MAP
-
-        if (location) {
-
-            const mapQuery = encodeURIComponent(location);
-
-            locationMap.innerHTML = `
-                <iframe
-                    title="Reported location map"
-                    src="https://www.google.com/maps?q=${mapQuery}&output=embed"
-                    loading="lazy"
-                    referrerpolicy="no-referrer-when-downgrade">
-                </iframe>
-            `;
-
-            openLocationBtn.hidden = false;
-
-            openLocationBtn.onclick = function () {
-
-                window.open(
-                    "https://www.google.com/maps/search/?api=1&query=" +
-                    mapQuery,
-                    "_blank",
-                    "noopener"
-                );
-
-            };
-
-        } else {
-
-            locationMap.innerHTML = `
-                <div class="map-placeholder">
-                    <i data-lucide="map-pin"></i>
-                    <p>Location is not available for this report.</p>
-                </div>
-            `;
-
-            openLocationBtn.hidden = true;
-
-        }
-
-
-        // STAKEHOLDERS
+        renderReportedBy(report);
 
         renderStakeholders(report);
 
@@ -1209,65 +1276,215 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =====================================
-    // STAKEHOLDER LIST
+    // MAP POP-UP (View on Map)
     // =====================================
 
-    function renderStakeholders(report) {
+    function ensureMapModal() {
 
-        const messages = getReportMessages(getReportId(report));
+        if (document.getElementById("mapModal")) return;
 
-        const stakeholders = new Map();
+        document.body.insertAdjacentHTML("beforeend", `
+            <div class="map-overlay" id="mapModal">
+                <div class="map-card">
 
-        messages.forEach(function (message) {
+                    <div class="map-card-header">
+                        <div>
+                            <h3>Reported Location</h3>
+                            <p id="mapModalPlace"></p>
+                        </div>
+                        <button type="button" class="map-close" data-close-map aria-label="Close">&times;</button>
+                    </div>
 
-            if (message.author) {
+                    <div class="map-frame" id="mapModalFrame"></div>
 
-                stakeholders.set(message.author, {
-                    name: message.author,
-                    role: message.role || "Stakeholder"
-                });
+                    <a id="mapModalOpen" class="map-open-link" target="_blank" rel="noopener">
+                        Open in Google Maps
+                    </a>
 
+                </div>
+            </div>
+        `);
+
+        const modal = document.getElementById("mapModal");
+
+        function closeMap() {
+            modal.classList.remove("show");
+            document.getElementById("mapModalFrame").innerHTML = "";
+        }
+
+        modal.addEventListener("click", function (event) {
+
+            if (event.target === modal ||
+                event.target.closest("[data-close-map]")) {
+                closeMap();
             }
 
         });
 
-        // Show the current user's role only if they have sent a message.
-        if (stakeholders.size === 0) {
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") closeMap();
+        });
 
-            stakeholderList.innerHTML = `
-                <p>No participants yet.</p>
-            `;
+    }
 
-            return;
+    function openMapModal(location) {
 
-        }
+        ensureMapModal();
 
-        stakeholderList.innerHTML = Array.from(stakeholders.values())
-            .map(function (person) {
+        const query = encodeURIComponent(location);
 
-                return `
-                    <div class="stakeholder-item">
+        document.getElementById("mapModalPlace").textContent = location;
 
-                        <div class="stakeholder-avatar">
-                            ${escapeHTML(getInitials(person.name))}
-                        </div>
+        document.getElementById("mapModalFrame").innerHTML = `
+            <iframe
+                title="Reported location map"
+                src="https://www.google.com/maps?q=${query}&output=embed"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade">
+            </iframe>
+        `;
 
-                        <div class="stakeholder-details">
+        document.getElementById("mapModalOpen").href =
+            "https://www.google.com/maps/search/?api=1&query=" + query;
 
-                            <strong>
-                                ${escapeHTML(person.name)}
-                            </strong>
+        document.getElementById("mapModal").classList.add("show");
 
-                            <span>
-                                ${escapeHTML(person.role)}
-                            </span>
+    }
 
-                        </div>
 
-                    </div>
-                `;
+    // =====================================
+    // PERSON ROW (used by Reported By and Stakeholders)
+    // =====================================
 
-            }).join("");
+    function personRowHTML(card, cardKey) {
+
+        stakeholderCards[cardKey] = card;
+
+        const avatarStyle = card.photo
+            ? ` style="background-image:url('${escapeHTML(card.photo)}');background-size:cover;background-position:center;"`
+            : "";
+
+        return `
+            <button type="button" class="stakeholder-item"
+                    data-person="${escapeHTML(cardKey)}"
+                    title="View details">
+
+                <div class="stakeholder-avatar"${avatarStyle}>
+                    ${card.photo ? "" : escapeHTML(getInitials(card.name))}
+                </div>
+
+                <div class="stakeholder-details">
+
+                    <strong>${escapeHTML(card.name)}</strong>
+
+                    <span class="stakeholder-role">
+                        ${escapeHTML(card.role)}
+                    </span>
+
+                    ${card.contribution
+                        ? `<span class="stakeholder-note">${escapeHTML(card.contribution)}</span>`
+                        : ""}
+
+                </div>
+
+            </button>
+        `;
+
+    }
+
+
+    // =====================================
+    // REPORTED BY  (name + photo + role of whoever submitted the complaint)
+    // =====================================
+
+    function renderReportedBy(report) {
+
+        const name = report.reportedBy || "Unknown";
+
+        const key = memberKey(name);
+
+        const saved = readMembers()[key] || {};
+
+        const card = {
+            name: name,
+            role: displayRole(report.reporterRole || saved.role || "Citizen"),
+            photo: saved.photo || "",
+            contribution: "",
+            reported: true
+        };
+
+        reportedByBox.innerHTML = personRowHTML(card, "reporter:" + key);
+
+    }
+
+    // =====================================
+    // PERSON CARD (click Reported By / a stakeholder)
+    // =====================================
+
+    document.querySelector(".issue-context-panel").addEventListener("click", function (event) {
+
+        const item = event.target.closest("[data-person]");
+
+        if (!item) return;
+
+        const card = stakeholderCards[item.getAttribute("data-person")];
+
+        if (card) openPersonCard(card);
+
+    });
+
+    function ensurePersonModal() {
+
+        if (document.getElementById("personModal")) return;
+
+        document.body.insertAdjacentHTML("beforeend", `
+            <div class="person-overlay" id="personModal">
+                <div class="person-card" id="personCard"></div>
+            </div>
+        `);
+
+        const modal = document.getElementById("personModal");
+
+        modal.addEventListener("click", function (event) {
+
+            if (event.target === modal ||
+                event.target.closest("[data-close-person]")) {
+                modal.classList.remove("show");
+            }
+
+        });
+
+        document.addEventListener("keydown", function (event) {
+            if (event.key === "Escape") modal.classList.remove("show");
+        });
+
+    }
+
+    function openPersonCard(card) {
+
+        ensurePersonModal();
+
+        const photoStyle = card.photo
+            ? ` style="background-image:url('${escapeHTML(card.photo)}');background-size:cover;background-position:center;"`
+            : "";
+
+        document.getElementById("personCard").innerHTML = `
+            <button type="button" class="person-close" data-close-person aria-label="Close">&times;</button>
+
+            <div class="person-photo"${photoStyle}>
+                ${card.photo ? "" : escapeHTML(getInitials(card.name))}
+            </div>
+
+            <h3>${escapeHTML(card.name)}</h3>
+
+            <span class="person-role">${escapeHTML(card.role)}</span>
+
+            ${card.reported ? '<div><span class="reported-badge">Reported this problem</span></div>' : ""}
+
+            ${card.contribution ? `<p class="person-contribution">${escapeHTML(card.contribution)}</p>` : ""}
+        `;
+
+        document.getElementById("personModal").classList.add("show");
 
     }
 
@@ -1418,12 +1635,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
     loadData();
 
+    rememberCurrentUser();
+
     renderDiscussions();
 
     // Open the report from the URL (?reportId=SC-...) or the first one.
     if (complaints.length > 0) {
 
-        const requestedId = new URLSearchParams(window.location.search).get("reportId");
+        let lastId = "";
+
+        try {
+            lastId = localStorage.getItem(LAST_REPORT_KEY) || "";
+        } catch (error) {
+            lastId = "";
+        }
+
+        const requestedId =
+            new URLSearchParams(window.location.search).get("reportId") || lastId;
 
         const requested = complaints.find(function (report) {
             return getReportId(report) === requestedId;

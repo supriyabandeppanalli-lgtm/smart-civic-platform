@@ -184,8 +184,8 @@
 
     <header class="collaboration-heading">
         <div>
-            <p class="eyebrow">STAKEHOLDER WORKSPACE</p>
-            <h1>Stakeholder Collaboration</h1>
+            <p class="eyebrow">Collaboration</p>
+            <h1>Collaboration</h1>
             <p>Connect, discuss and work together to solve civic issues.</p>
         </div>
     </header>
@@ -376,24 +376,26 @@
             </div>
 
 
-            <!-- LOCATION MAP -->
+            <!-- PROBLEM PHOTO (shown only if the reporter uploaded one) -->
+
+            <div class="context-location-section" id="contextPhotoSection" hidden>
+
+                <h3>Problem Photo</h3>
+
+                <img id="contextPhoto" class="context-photo" alt="Photo of the reported problem">
+
+            </div>
+
+
+            <!-- REPORTED LOCATION (location is mandatory, so the map button is always there) -->
 
             <div class="context-location-section">
 
                 <h3>Reported Location</h3>
 
-                <div class="location-map" id="locationMap">
-
-                    <div class="map-placeholder">
-                        <i data-lucide="map-pin"></i>
-                        <p>Select a discussion to view its location.</p>
-                    </div>
-
-                </div>
-
                 <p id="contextLocationName">Location not available</p>
 
-                <button type="button" id="openLocationBtn" hidden>
+                <button type="button" id="openLocationBtn">
                     <i data-lucide="map-pin"></i>
                     View on Map
                 </button>
@@ -441,17 +443,13 @@
             </div>
 
 
-            <!-- STAKEHOLDERS -->
+            <!-- REPORTED BY (whoever submitted the complaint: Citizen, Student, Faculty...) -->
 
             <div class="context-info-section">
 
-                <h3>Stakeholders</h3>
+                <h3>Reported By</h3>
 
-                <div id="stakeholderList" class="stakeholder-list">
-
-                    <p>No stakeholder information available.</p>
-
-                </div>
+                <div id="reportedByBox" class="stakeholder-list"></div>
 
             </div>
 

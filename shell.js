@@ -166,8 +166,30 @@
         renderAvatars();
     }
 
+    /* Remember name, role and photo (nothing else) so other people can
+       see them on the Collaboration page. LATER: replace with backend. */
+    function rememberMember() {
+        try {
+            if (!getProfile().fullName) return;
+
+            var members = readJSON("smartCivicMembers", {});
+
+            if (!members || typeof members !== "object") members = {};
+
+            members[getName().toLowerCase()] = {
+                name: getName(),
+                role: getRole(),
+                photo: getPhoto()
+            };
+
+            localStorage.setItem("smartCivicMembers", JSON.stringify(members));
+        } catch (error) { /* storage full: ignore */ }
+    }
+
     /* Show photo (or first letter) in every avatar circle */
     function renderAvatars() {
+        rememberMember();
+
         var photo = getPhoto();
         var initial = getName().charAt(0).toUpperCase() || "U";
 
