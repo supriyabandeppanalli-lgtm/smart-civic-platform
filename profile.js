@@ -97,8 +97,7 @@ if (academiaRoles.includes(role)) {
     addField("USN ID", "studentId");
     addField("Course", "course", "text", true);
     addField("Branch", "department");
-    addField("Current Year of Study", "year", "select", true,
-      ["1st Year", "2nd Year", "3rd Year", "4th Year"]);
+    addField("Current Year of Study", "year", "text", true);
     addField("Skills", "skills", "text", true);
     addField("Area of Interest", "interest", "text", false);
   }
