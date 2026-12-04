@@ -101,7 +101,7 @@
 
             <div>
                 <h2>Report a Problem</h2>
-                <p id="currentDate">Report civic issues in your area</p>
+                <p id="currentDate"></p>
             </div>
 
             <div class="topbar-actions">
@@ -694,6 +694,15 @@
     if (window.lucide) {
         lucide.createIcons();
     }
+</script>
+<script>
+    document.getElementById("currentDate").textContent =
+        new Date().toLocaleDateString("en-IN", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
 </script>
 
 </body>
