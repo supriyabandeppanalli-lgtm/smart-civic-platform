@@ -287,19 +287,110 @@
         fireNotificationChange();
     }
 
-    function notify(title, message, type) {
+    /* Who is using the app right now (used to tell "you" from "everyone else") */
+    function getUserKey() {
+        var profile = getProfile();
+        var who = profile.email || profile.phone || profile.fullName || "user";
+
+        return String(who).trim().toLowerCase() + "|" + getRole().trim().toLowerCase();
+    }
+
+    /* options.othersMessage: what everyone except the person who did the action sees */
+    function notify(title, message, type, options) {
         var list = getNotifications();
+
+        options = options || {};
 
         list.push({
             id: "N-" + Date.now() + Math.floor(Math.random() * 100),
             title: title || "New update",
             message: message || "",
             type: type || "info",
+            actorKey: getUserKey(),
+            othersMessage: options.othersMessage || "",
             read: false,
             createdAt: new Date().toISOString()
         });
 
         saveNotifications(list);
+    }
+
+    /* The one list of notifications the app sends. (ID) is the report id. */
+    var NOTIFY_EVENTS = {
+        reportSubmitted: {
+            title: "Report submitted", type: "success",
+            you: "You have successfully submitted a report (ID).",
+            others: "A new civic problem has been reported (ID)."
+        },
+        newMessage: {
+            title: "New message", type: "info",
+            you: "You have successfully sent your message regarding report (ID).",
+            others: "You have received a new message regarding report (ID)."
+        },
+        citizenInput: {
+            title: "Citizen input submitted", type: "info",
+            you: "You have successfully submitted your input for report (ID).",
+            others: "A new input has been submitted for report (ID)."
+        },
+        progressUpdated: {
+            title: "Progress updated", type: "info",
+            you: "You have successfully updated the progress for report (ID).",
+            others: "The progress of report (ID) has been updated."
+        },
+        solutionSubmitted: {
+            title: "Solution submitted", type: "info",
+            you: "You have successfully submitted a solution for report (ID).",
+            others: "A new solution has been submitted for report (ID)."
+        },
+        solutionResubmitted: {
+            title: "Revised solution submitted", type: "info",
+            you: "You have successfully resubmitted the solution for report (ID).",
+            others: "A revised solution has been submitted for report (ID)."
+        },
+        reviewStarted: {
+            title: "Government review started", type: "info",
+            you: "You have successfully started reviewing the solution for report (ID).",
+            others: "The solution for report (ID) is now under Government review."
+        },
+        solutionApproved: {
+            title: "Solution approved", type: "success",
+            you: "You have successfully approved the solution for report (ID).",
+            others: "The proposed solution for report (ID) has been approved."
+        },
+        needsImprovement: {
+            title: "Needs improvement", type: "warning",
+            you: "You have successfully requested improvements for report (ID).",
+            others: "Government has requested improvements for the proposed solution of report (ID). Please review the feedback."
+        },
+        problemResolved: {
+            title: "Problem resolved", type: "success",
+            you: "You have successfully marked report (ID) as resolved.",
+            others: "Report (ID) has been marked as resolved."
+        }
+    };
+
+    function notifyEvent(eventKey, reportId) {
+        var event = NOTIFY_EVENTS[eventKey];
+
+        if (!event) return;
+
+        var id = "(" + (reportId || "") + ")";
+
+        notify(
+            event.title,
+            event.you.replace("(ID)", id),
+            event.type,
+            { othersMessage: event.others.replace("(ID)", id) }
+        );
+    }
+
+    /* The person who did the action sees "You have...", everyone else sees the other text */
+    function messageFor(item) {
+        if (item.othersMessage && item.actorKey && item.actorKey !== getUserKey()) {
+            return item.othersMessage;
+        }
+
+        return item.message;
     }
 
     function markRead(id) {
@@ -424,7 +515,7 @@
                         '<span class="np-dot ' + escapeHTML(item.type) + '"></span>' +
                         '<div class="np-body">' +
                             "<h4>" + escapeHTML(item.title) + "</h4>" +
-                            "<p>" + escapeHTML(item.message) + "</p>" +
+                            "<p>" + escapeHTML(messageFor(item)) + "</p>" +
                             "<small>" + escapeHTML(formatDateTime(item.createdAt)) + "</small>" +
                             '<button type="button" class="np-read-one" data-read="' +
                                 escapeHTML(item.id) + '">Mark as read</button>' +
@@ -637,7 +728,7 @@
                         '<span class="nv-badge ' + escapeHTML(item.type) + '">' +
                             typeLabel(item.type) + "</span>" +
                     "</div>" +
-                    '<p class="nv-message">' + escapeHTML(item.message) + "</p>" +
+                    '<p class="nv-message">' + escapeHTML(messageFor(item)) + "</p>" +
                     '<div class="nv-bottom">' +
                         "<small>" + escapeHTML(formatTime(item.createdAt)) + "</small>" +
                         (item.read
@@ -675,7 +766,7 @@
             "</div>" +
             '<p class="nd-date"><i data-lucide="clock"></i> ' +
                 escapeHTML(formatDateTime(item.createdAt)) + "</p>" +
-            '<p class="nd-message">' + escapeHTML(item.message) + "</p>" +
+            '<p class="nd-message">' + escapeHTML(messageFor(item)) + "</p>" +
             '<p class="nd-by">By system</p>' +
             '<button type="button" class="nd-close" data-close-details>Close</button>';
 
@@ -1018,13 +1109,6 @@
 
                 close();
                 toast("Thank you! Your feedback has been submitted.");
-                notify(
-                    "Feedback submitted",
-                    reportId
-                        ? "Your feedback for " + reportId + " was recorded."
-                        : "Your feedback was recorded.",
-                    "success"
-                );
             });
     }
 
@@ -1126,6 +1210,7 @@
         getReports: getReports,
         updateSidebarCounts: updateSidebarCounts,
         notify: notify,
+        notifyEvent: notifyEvent,
         getNotifications: getNotifications,
         openNotificationDetails: openNotificationDetails,
         onNotificationsChange: onNotificationsChange,

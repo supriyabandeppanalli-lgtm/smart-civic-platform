@@ -255,11 +255,6 @@
                                         Suggested Category:
                                         <strong id="suggestionText">Not detected</strong>
                                     </p>
-
-                                    <p>
-                                        Related Department:
-                                        <strong id="aiDepartment">Not detected</strong>
-                                    </p>
                                 </div>
 
                                 <span class="ai-status">
@@ -409,8 +404,7 @@
                         <h2>Smart Assistance</h2>
 
                         <p>
-                            Our smart system helps identify the correct category
-                            and department for your reported problem.
+                            Our smart system helps identify the correct category for your reported problem.
                         </p>
 
                         <div class="detection-card">
@@ -418,12 +412,6 @@
                             <h4>Category Detection</h4>
 
                             <p id="aiCategory">Waiting for problem details...</p>
-
-                            <div class="detection-divider"></div>
-
-                            <h4>Related Department</h4>
-
-                            <p id="aiDepartmentPreview">Waiting for detection...</p>
 
                         </div>
 
@@ -502,7 +490,7 @@
 
     </div>
 
-    <!-- PRIORITY AND DEPARTMENT -->
+    <!-- PRIORITY -->
     <div class="review-info-grid">
 
         <!-- PRIORITY -->
@@ -522,28 +510,6 @@
 
                 <p id="priorityExplanation">
                     Your report has been assessed based on the problem details.
-                </p>
-            </div>
-
-        </div>
-
-        <!-- DEPARTMENT -->
-        <div class="review-info-card">
-
-            <div class="review-info-icon department-icon">
-                <i data-lucide="shield-check"></i>
-            </div>
-
-            <div class="review-info-content">
-                <div class="review-info-label">
-                    <span>RECOMMENDED DEPARTMENT</span>
-                    <strong class="auto-route-label">Auto-route</strong>
-                </div>
-
-                <h3 id="reviewDepartment"></h3>
-
-                <p id="departmentDescription">
-                    Recommended department for your complaint.
                 </p>
             </div>
 
@@ -572,7 +538,6 @@
     <!-- HIDDEN PREVIEW ELEMENTS REQUIRED BY report.js -->
     <div class="review-hidden-preview" aria-hidden="true">
         <span id="reviewCategoryPreview"></span>
-        <span id="reviewDepartmentPreview"></span>
     </div>
 
     <!-- BOTTOM BUTTONS -->
@@ -622,11 +587,6 @@
 
 
                 <div class="submitted-details">
-
-                    <div>
-                        <span>Department</span>
-                        <strong id="submittedDept">-</strong>
-                    </div>
 
                     <div>
                         <span>Status</span>

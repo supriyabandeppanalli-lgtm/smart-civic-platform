@@ -54,7 +54,6 @@
             .then(function () {
                 showPhotoMessage("Profile photo updated.", false);
                 updatePhotoButtons();
-                SC.notify("Profile photo updated", "Your new photo is now shown on every page.", "success");
             })
             .catch(function (error) {
                 showPhotoMessage(error.message, true);

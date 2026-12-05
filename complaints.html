@@ -235,6 +235,12 @@
 
                         <button type="button"
                                 class="status-filter"
+                                data-status="Final Verification">
+                            Final Verification
+                        </button>
+
+                        <button type="button"
+                                class="status-filter"
                                 data-status="Resolved">
                             Resolved
                         </button>
@@ -389,15 +395,24 @@
                                     <strong id="detailsCategory"></strong>
                                 </div>
 
-                                <div>
-                                    <span class="details-label">DEPARTMENT</span>
-                                    <strong id="detailsDepartment"></strong>
-                                </div>
-
                             </div>
 
 
                             <div class="details-divider"></div>
+
+
+                            <!-- PHOTO (after description, status, priority, category) -->
+                            <div class="details-photo-section"
+                                 id="detailsPhotoSection"
+                                 hidden>
+
+                                <h3>Uploaded photo</h3>
+
+                                <img id="detailsPhoto"
+                                     src=""
+                                     alt="Complaint uploaded photo">
+
+                            </div>
 
 
                             <!-- LOCATION -->
@@ -415,107 +430,32 @@
                             </div>
 
 
-                            <!-- UPDATE STATUS (department / stakeholder roles only) -->
-                            <div class="status-update-box" id="statusUpdateBox" hidden>
-                                <label for="statusUpdateSelect">Update status</label>
-                                <div class="status-update-row">
-                                    <select id="statusUpdateSelect">
-                                        <option value="Pending">Pending</option>
-                                        <option value="In Progress">In Progress</option>
-                                        <option value="Resolved">Resolved</option>
-                                    </select>
-                                    <button type="button" id="statusUpdateBtn">Save</button>
-                                </div>
-                            </div>
+                            <!-- TRACK COMPLAINT BUTTON -->
+                            <button type="button" class="track-complaint-btn" id="trackComplaintBtn">
+                                <i data-lucide="route"></i>
+                                <span id="trackComplaintLabel">Track Complaint</span>
+                            </button>
 
 
-                            <!-- PHOTO -->
-                            <div class="details-photo-section"
-                                 id="detailsPhotoSection"
-                                 hidden>
+                            <!-- TRACK SECTION -->
+                            <div class="track-section" id="trackSection" hidden>
 
-                                <h3>Uploaded photo</h3>
-
-                                <img id="detailsPhoto"
-                                     src=""
-                                     alt="Complaint uploaded photo">
-
-                            </div>
-
-
-                            <!-- RESOLUTION PROGRESS -->
-                            <div class="resolution-section">
-
-                                <h3>Resolution progress</h3>
-
-                                <div class="details-progress-track">
-
-                                    <div class="details-progress-fill"
-                                         id="detailsProgressBar"
-                                         style="width: 0%">
-                                    </div>
-
+                                <!-- UPDATE STATUS (Academia / Industry / Government only) -->
+                                <div class="status-update-box" id="statusUpdateBox" hidden>
+                                    <label>Update status</label>
+                                    <div class="status-seg" id="statusButtons"></div>
+                                    <div id="actionPanel"></div>
                                 </div>
 
-                                <p class="details-progress-text">
-                                    <strong id="detailsProgressPercent">0%</strong>
-                                    complete
-                                </p>
+                                <!-- SOLUTION / FEEDBACK (shown to non-citizens) -->
+                                <div id="solutionArea"></div>
 
-                            </div>
-
-
-                            <!-- TIMELINE -->
-                            <div class="resolution-timeline">
-
-                                <div class="timeline-item completed">
-
-                                    <span class="timeline-dot"></span>
-
-                                    <div>
-                                        <h4>Report received</h4>
-                                        <p id="timelineReportedDate">Report submitted</p>
-                                    </div>
-
+                                <!-- RESOLUTION PROGRESS -->
+                                <div class="resolution-section">
+                                    <h3>Resolution progress</h3>
                                 </div>
 
-
-                                <div class="timeline-item">
-
-                                    <span class="timeline-dot"></span>
-
-                                    <div>
-                                        <h4>Department assigned</h4>
-                                        <p id="timelineDepartment">Awaiting assignment</p>
-                                    </div>
-
-                                </div>
-
-
-                                <div class="timeline-item">
-
-                                    <span class="timeline-dot"></span>
-
-                                    <div>
-                                        <h4 id="timelineWorkTitle">Work in progress</h4>
-                                        <p id="timelineWorkDescription">Awaiting progress update</p>
-                                    </div>
-
-                                </div>
-
-
-                                <div class="timeline-item"
-                                     id="timelineResolvedItem"
-                                     hidden>
-
-                                    <span class="timeline-dot"></span>
-
-                                    <div>
-                                        <h4>Resolved</h4>
-                                        <p id="timelineResolvedDate">Issue resolved</p>
-                                    </div>
-
-                                </div>
+                                <div class="resolution-timeline" id="resolutionSteps"></div>
 
                             </div>
 
@@ -583,6 +523,18 @@
 
     </div>
 
+
+    <!-- CONFIRM RESOLVE MODAL -->
+    <div class="confirm-overlay" id="confirmOverlay" hidden>
+        <div class="confirm-modal">
+            <h3>Mark as Resolved</h3>
+            <p>Are you sure you want to mark this problem as Resolved?</p>
+            <div class="confirm-actions">
+                <button type="button" id="confirmNo">Cancel</button>
+                <button type="button" id="confirmYes">Yes, mark as Resolved</button>
+            </div>
+        </div>
+    </div>
 
     <script src="shell.js"></script>
     <script src="complaints.js"></script>

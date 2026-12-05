@@ -17,9 +17,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const categorySuggestion = document.getElementById("categorySuggestion");
     const suggestionText = document.getElementById("suggestionText");
-
-    const aiDepartment = document.getElementById("aiDepartment");
-    const aiDepartmentPreview = document.getElementById("aiDepartmentPreview");
     const aiCategoryPreview = document.getElementById("aiCategory");
 
     const categoryButtons = document.querySelectorAll(".category-option");
@@ -39,22 +36,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const copyReportIdButton = document.getElementById("copyReportId");
 
     let detectedCategory = "";
-    let detectedDepartment = "";
     let submittedReportId = "";
 
     const STORAGE_KEY = "smartCivicReports";
-
-    // DEPARTMENT DATA
-
-    const departmentData = {
-        "Roads": "Roads and Infrastructure Department",
-        "Water Supply": "Water Supply Department",
-        "Electricity": "Electricity Department",
-        "Waste Management": "Waste Management Department",
-        "Public Safety": "Public Safety Department",
-        "Environment": "Environment Department",
-        "Other": "General Administration Department"
-    };
 
 
     // CATEGORY DETECTION
@@ -179,36 +163,24 @@ document.addEventListener("DOMContentLoaded", function () {
             categorySuggestion.hidden = true;
 
             detectedCategory = "";
-            detectedDepartment = "";
 
             suggestionText.textContent = "Not detected";
-            aiDepartment.textContent = "Not detected";
 
             if (aiCategoryPreview) {
                 aiCategoryPreview.textContent = "Waiting for detection...";
-            }
-
-            if (aiDepartmentPreview) {
-                aiDepartmentPreview.textContent = "Waiting for detection...";
             }
 
             return;
         }
 
         detectedCategory = category;
-        detectedDepartment = departmentData[category];
 
         categorySuggestion.hidden = false;
 
         suggestionText.textContent = category;
-        aiDepartment.textContent = detectedDepartment;
 
         if (aiCategoryPreview) {
             aiCategoryPreview.textContent = category;
-        }
-
-        if (aiDepartmentPreview) {
-            aiDepartmentPreview.textContent = detectedDepartment;
         }
 
         selectCategory(category);
@@ -300,10 +272,6 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        const department =
-            departmentData[category] ||
-            "General Administration Department";
-
         const priority = getPriority(title + " " + description);
 
         document.getElementById("reviewTitle").textContent = title;
@@ -314,8 +282,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         document.getElementById("reviewLocation").textContent = location;
 
-        document.getElementById("reviewDepartment").textContent = department;
-
         document.getElementById("reviewPriority").textContent =
             priority + " priority";
 
@@ -323,8 +289,6 @@ document.addEventListener("DOMContentLoaded", function () {
              detectedCategory === category ? "85% confidence" : "Category selected";
 
         document.getElementById("reviewCategoryPreview").textContent = category;
-
-        document.getElementById("reviewDepartmentPreview").textContent = department;
 
         document.getElementById("similarReportMessage").textContent =
             "No verified nearby similar-report data is available yet.";
@@ -494,9 +458,6 @@ if (reviewBackButton) {
             category: category,
             location: location,
 
-            department: departmentData[category] ||
-                "General Administration Department",
-
             priority: getPriority(title + " " + description),
 
             status: "Pending",
@@ -552,9 +513,6 @@ if (reviewBackButton) {
 
         document.getElementById("submittedId").textContent = reportId;
 
-        document.getElementById("submittedDept").textContent =
-            complaint.department;
-
         formStage.hidden = true;
         reviewStage.hidden = true;
         submittedStage.hidden = false;
@@ -563,11 +521,7 @@ if (reviewBackButton) {
 
         updateComplaintCount();
 
-        window.SmartCivic.notify(
-            "Report submitted",
-            reportId + " - " + title,
-            "success"
-        );
+        window.SmartCivic.notifyEvent("reportSubmitted", reportId);
 
         window.scrollTo({ top: 0, behavior: "smooth" });
 
@@ -690,7 +644,6 @@ if (reviewBackButton) {
         categoryInput.value = "";
 
         detectedCategory = "";
-        detectedDepartment = "";
         submittedReportId = "";
 
         categoryButtons.forEach(function (button) {
@@ -700,10 +653,8 @@ if (reviewBackButton) {
         categorySuggestion.hidden = true;
 
         suggestionText.textContent = "Not detected";
-        aiDepartment.textContent = "Not detected";
 
         aiCategoryPreview.textContent = "Waiting for detection...";
-        aiDepartmentPreview.textContent = "Waiting for detection...";
 
         charCount.textContent = "0";
         fileLabel.textContent = "No file selected";

@@ -62,7 +62,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const contextStatus = document.getElementById("contextStatus");
     const contextProgressText = document.getElementById("contextProgressText");
     const contextProgressBar = document.getElementById("contextProgressBar");
-    const assignedTeam = document.getElementById("assignedTeam");
 
     const viewReportBtn = document.getElementById("viewReportBtn");
     const reportModal = document.getElementById("reportModal");
@@ -1128,18 +1127,11 @@ document.addEventListener("DOMContentLoaded", function () {
         messageAttachment.value = "";
         attachmentName.textContent = "";
 
-        window.SmartCivic.notify(
-            "New collaboration message",
-            userName + " posted in " + getReportId(selectedComplaint),
-            "info"
-        );
+        window.SmartCivic.notifyEvent("newMessage", getReportId(selectedComplaint));
 
         renderMessages(getReportId(selectedComplaint));
 
         renderDiscussions(discussionSearch.value);
-
-        // messages never create stakeholders; just keep the panel fresh
-        renderStakeholders(selectedComplaint);
 
     }
 
@@ -1248,7 +1240,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         };
 
-        // STATUS / PROGRESS / TEAM
+        // STATUS / PROGRESS
 
         contextStatus.textContent = status;
 
@@ -1259,16 +1251,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
         contextProgressBar.style.width = progress + "%";
 
-        assignedTeam.textContent =
-            report.assignedTeam ||
-            report.department ||
-            "Not assigned";
-
-        // REPORTED BY + STAKEHOLDERS
+        // REPORTED BY
 
         renderReportedBy(report);
-
-        renderStakeholders(report);
 
         refreshIcons();
 
@@ -1524,11 +1509,6 @@ document.addEventListener("DOMContentLoaded", function () {
             {
                 label: "Status",
                 value: report.status || "Pending"
-            },
-
-            {
-                label: "Department",
-                value: report.department || "Not assigned"
             },
 
             {

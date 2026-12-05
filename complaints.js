@@ -27,8 +27,14 @@ document.addEventListener("DOMContentLoaded", function () {
     const complaintDetailsContent = document.getElementById("complaintDetailsContent");
 
     const statusUpdateBox = document.getElementById("statusUpdateBox");
-    const statusUpdateSelect = document.getElementById("statusUpdateSelect");
-    const statusUpdateBtn = document.getElementById("statusUpdateBtn");
+    const statusButtons = document.getElementById("statusButtons");
+    const actionPanel = document.getElementById("actionPanel");
+    const solutionArea = document.getElementById("solutionArea");
+    const resolutionSteps = document.getElementById("resolutionSteps");
+    const trackSection = document.getElementById("trackSection");
+    const trackComplaintBtn = document.getElementById("trackComplaintBtn");
+    const trackComplaintLabel = document.getElementById("trackComplaintLabel");
+    const confirmOverlay = document.getElementById("confirmOverlay");
 
     // CITIZEN QUESTIONS & SOLUTIONS
     const citizenInputsList = document.getElementById("citizenInputsList");
@@ -51,27 +57,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let complaints = [];
     let selectedComplaintId = "";
+    let trackOpen = false;
+    let openPanel = ""; // "", "solution" or "feedback"
 
     const pageParams = new URLSearchParams(window.location.search);
 
     let activeStatus = pageParams.get("status") || "All";
 
     const requestedReportId = pageParams.get("reportId");
-
-
-    // =====================================
-    // DEPARTMENT DATA
-    // =====================================
-
-    const departmentData = {
-        "Roads": "Roads and Infrastructure Department",
-        "Water Supply": "Water Supply Department",
-        "Electricity": "Electricity Department",
-        "Waste Management": "Waste Management Department",
-        "Public Safety": "Public Safety Department",
-        "Environment": "Environment Department",
-        "Other": "General Administration Department"
-    };
 
 
     // =====================================
@@ -155,27 +148,94 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
 
-    function getStatus(complaint) {
+    // =====================================
+    // RESOLUTION STAGES (9 steps)
+    // =====================================
 
-        return complaint.status || "Pending";
+    const STAGES = [
+        { n: 1, title: "Report submitted" },
+        { n: 2, title: "Problem selected" },
+        { n: 3, title: "Draft created" },
+        { n: 4, title: "Solution developed" },
+        { n: 5, title: "Solution submitted" },
+        { n: 6, title: "Under review" },
+        { n: 7, title: "Approved" },
+        { n: 8, title: "Needs improvement" },
+        { n: 9, title: "Resolved" }
+    ];
 
+    function stageTitle(n) {
+        return STAGES[n - 1].title;
     }
 
+    function statusForStage(n) {
+        if (n >= 9) return "Resolved";
+        if (n >= 6) return "Final Verification";
+        if (n >= 2) return "In Progress";
+        return "Pending";
+    }
 
-    function getProgress(complaint) {
+    function getStage(complaint) {
+        const saved = Number(complaint.stage);
+        if (saved >= 1 && saved <= 9) return saved;
+        // older complaints saved before stages existed
+        if (complaint.status === "Resolved") return 9;
+        if (complaint.status === "In Progress") return 2;
+        if (complaint.status === "Final Verification") return 6;
+        return 1;
+    }
 
-        const status = getStatus(complaint);
+    function getStatus(complaint) {
+        return statusForStage(getStage(complaint));
+    }
 
-        if (status === "Resolved") {
-            return 100;
-        }
+    // citizen | academia | industry | government
+    function getRoleGroup() {
+        const role = String(window.SmartCivic.getRole() || "").trim().toLowerCase();
+        if (role === "citizen") return "citizen";
+        if (role === "government") return "government";
+        if (role === "industry") return "industry";
+        return "academia";
+    }
 
-        if (status === "In Progress") {
-            return Math.max(1, Number(complaint.progress) || 62);
-        }
+    function isSolver() {
+        const group = getRoleGroup();
+        return group === "academia" || group === "industry";
+    }
 
-        return Math.max(0, Number(complaint.progress) || 0);
+    function isGovernment() {
+        return getRoleGroup() === "government";
+    }
 
+    function formatDateTime(value) {
+        const date = new Date(value);
+        if (isNaN(date.getTime())) return "";
+        return date.toLocaleString("en-IN", {
+            day: "numeric", month: "short", year: "numeric",
+            hour: "numeric", minute: "2-digit"
+        });
+    }
+
+    function getLog(complaint) {
+        return Array.isArray(complaint.stageLog) ? complaint.stageLog : [];
+    }
+
+    function lastLogFor(complaint, n) {
+        const log = getLog(complaint).filter(function (entry) {
+            return entry.stage === n;
+        });
+        return log.length ? log[log.length - 1] : null;
+    }
+
+    function visitedStages(complaint) {
+        const stage = getStage(complaint);
+        const visited = new Set([1]);
+        for (let n = 2; n <= Math.min(stage, 6); n++) visited.add(n);
+        if (stage === 7 || stage === 9) visited.add(7);
+        if (stage === 8) visited.add(8);
+        if (stage === 9) visited.add(9);
+        getLog(complaint).forEach(function (entry) { visited.add(entry.stage); });
+        return visited;
     }
 
 
@@ -459,22 +519,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const status = getStatus(complaint);
 
-            const progress = getProgress(complaint);
-
             const category = complaint.category || "Other";
-
-            const department =
-                complaint.department ||
-                departmentData[category] ||
-                "General Administration Department";
 
             const categoryClass = getCategoryClass(category);
 
             const selectedClass =
                 selectedComplaintId === reportId ? "selected" : "";
-
-            const progressClass =
-                status === "Resolved" ? "resolved" : "";
 
             return `
 
@@ -519,14 +569,6 @@ document.addEventListener("DOMContentLoaded", function () {
                             <span>${escapeHTML(category)}</span>
 
                             <span>${formatDate(getDate(complaint))}</span>
-
-                        </div>
-
-                        <div class="complaint-progress-track">
-
-                            <div class="complaint-progress-fill ${progressClass}"
-                                 style="width: ${progress}%">
-                            </div>
 
                         </div>
 
@@ -1019,14 +1061,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const priority = getPriority(complaint);
 
-        const progress = getProgress(complaint);
-
         const category = complaint.category || "Other";
-
-        const department =
-            complaint.department ||
-            departmentData[category] ||
-            "General Administration Department";
 
         const reportId = getReportId(complaint);
 
@@ -1095,16 +1130,6 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
 
-        // DEPARTMENT
-
-        const departmentElement =
-            document.getElementById("detailsDepartment");
-
-        if (departmentElement) {
-            departmentElement.textContent = department;
-        }
-
-
         // LOCATION
 
         const locationElement =
@@ -1112,113 +1137,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (locationElement) {
             locationElement.textContent = location;
-        }
-
-
-        // PROGRESS BAR
-
-        const progressBar =
-            document.getElementById("detailsProgressBar");
-
-        if (progressBar) {
-
-            progressBar.style.width = progress + "%";
-
-            progressBar.classList.toggle(
-                "resolved",
-                status === "Resolved"
-            );
-
-        }
-
-        const progressPercent =
-            document.getElementById("detailsProgressPercent");
-
-        if (progressPercent) {
-            progressPercent.textContent = progress + "%";
-        }
-
-
-        // TIMELINE
-
-        document.getElementById("timelineReportedDate").textContent =
-            formatDate(getDate(complaint));
-
-        document.getElementById("timelineDepartment").textContent =
-            department;
-
-
-        const workTitle =
-            document.getElementById("timelineWorkTitle");
-
-        const workDescription =
-            document.getElementById("timelineWorkDescription");
-
-        const resolvedItem =
-            document.getElementById("timelineResolvedItem");
-
-        const timelineItems =
-            document.querySelectorAll(".resolution-timeline .timeline-item");
-
-
-        timelineItems.forEach(function (item) {
-
-            item.classList.remove("completed", "active");
-
-        });
-
-
-        if (status === "Pending") {
-
-            workTitle.textContent = "Work in progress";
-
-            workDescription.textContent = "Awaiting department action";
-
-            timelineItems[0].classList.add("completed");
-
-            timelineItems[1].classList.add("active");
-
-            resolvedItem.hidden = true;
-
-        }
-
-        else if (status === "In Progress") {
-
-            workTitle.textContent = "Work in progress";
-
-            workDescription.textContent = progress + "% complete";
-
-            timelineItems[0].classList.add("completed");
-
-            timelineItems[1].classList.add("completed");
-
-            timelineItems[2].classList.add("active");
-
-            resolvedItem.hidden = true;
-
-        }
-
-        else if (status === "Resolved") {
-
-            workTitle.textContent = "Resolved";
-
-            workDescription.textContent = "100% complete";
-
-            timelineItems[0].classList.add("completed");
-
-            timelineItems[1].classList.add("completed");
-
-            timelineItems[2].classList.add("completed");
-
-            resolvedItem.hidden = false;
-
-            document.getElementById("timelineResolvedDate").textContent =
-                complaint.resolvedAt
-                    ? formatDate(complaint.resolvedAt)
-                    : "Issue resolved";
-
-            resolvedItem.classList.add("completed");
-
         }
 
 
@@ -1249,15 +1167,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
 
-        // UPDATE STATUS (only for department / stakeholder roles)
+        // TRACK COMPLAINT (status buttons + 9-step progress)
 
-        if (statusUpdateBox) {
-
-            statusUpdateBox.hidden = window.SmartCivic.isCitizen();
-
-            statusUpdateSelect.value = status;
-
-        }
+        renderTracking(complaint);
 
         refreshIcons();
 
@@ -1277,6 +1189,11 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
         if (!complaint) return;
+
+        if (selectedComplaintId !== reportId) {
+            trackOpen = reportId === requestedReportId;
+            openPanel = "";
+        }
 
         selectedComplaintId = reportId;
 
@@ -1405,11 +1322,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             window.SmartCivic.toast("Your input has been submitted successfully.");
 
-            window.SmartCivic.notify(
-                "New citizen input",
-                window.SmartCivic.getName() + " added a suggestion / question on " + selectedComplaintId,
-                "info"
-            );
+            window.SmartCivic.notifyEvent("citizenInput", selectedComplaintId);
 
         });
 
@@ -1502,73 +1415,646 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
     // =====================================
-    // UPDATE COMPLAINT STATUS
+    // TRACK COMPLAINT: STATUS BUTTONS + 9-STEP PROGRESS
     // =====================================
 
-    if (statusUpdateBtn) {
+    function currentComplaint() {
+        return complaints.find(function (item) {
+            return getReportId(item) === selectedComplaintId;
+        });
+    }
 
-        statusUpdateBtn.addEventListener("click", function () {
+    function setStage(complaint, n, extra) {
 
-            if (window.SmartCivic.isCitizen() || !selectedComplaintId) return;
+        // Resolved is permanent - nobody can change it afterwards
+        if (getStage(complaint) === 9) return false;
 
-            const complaint = complaints.find(function (item) {
+        const now = new Date().toISOString();
 
-                return getReportId(item) === selectedComplaintId;
+        if (!Array.isArray(complaint.stageLog)) complaint.stageLog = [];
 
-            });
+        complaint.stageLog.push(Object.assign({
+            stage: n,
+            at: now,
+            by: window.SmartCivic.getName ? window.SmartCivic.getName() : "",
+            role: window.SmartCivic.getRole()
+        }, extra || {}));
 
-            if (!complaint) return;
+        complaint.stage = n;
+        complaint.status = statusForStage(n);
 
-            const newStatus = statusUpdateSelect.value;
+        if (n === 9) {
+            complaint.resolvedAt = now;
+        }
 
-            if (getStatus(complaint) === newStatus) {
+        delete complaint.progress;
 
-                window.SmartCivic.toast("Status is already " + newStatus + ".", "error");
+        return true;
+    }
 
-                return;
+    function commit(complaint, toastMessage, eventKey) {
 
+        if (!saveComplaints()) return;
+
+        openPanel = "";
+
+        showComplaintDetails(complaint);
+        renderComplaints();
+        updateSidebarCounts();
+
+        if (toastMessage) window.SmartCivic.toast(toastMessage);
+
+        if (eventKey) {
+            window.SmartCivic.notifyEvent(eventKey, getReportId(complaint));
+        }
+    }
+
+    function denied(message) {
+        window.SmartCivic.toast(message, "error");
+    }
+
+
+    // ---------- status buttons ----------
+
+    function renderStatusButtons(complaint) {
+
+        if (!statusUpdateBox) return;
+
+        const stage = getStage(complaint);
+        const group = getRoleGroup();
+
+        statusUpdateBox.hidden = group === "citizen";
+
+        if (group === "citizen") return;
+
+        let buttons = [];
+        let hint = "";
+
+        if (isSolver()) {
+
+            buttons = [
+                { key: "pending", label: "Pending",
+                  active: stage === 1, disabled: true },
+                { key: "progress", label: "In Progress",
+                  active: stage >= 2, disabled: stage !== 1 }
+            ];
+
+            hint = stage === 1
+                ? "Click In Progress to start working on this problem. You cannot go back to Pending."
+                : "";
+
+        } else {
+
+            buttons = [
+                { key: "pending", label: "Pending",
+                  active: stage < 6, disabled: true },
+                { key: "verification", label: "Final verification",
+                  active: stage >= 6, disabled: stage !== 5 }
+            ];
+
+            hint = stage < 5
+                ? "Final verification opens after Academia / Industry submit a solution."
+                : (stage === 5
+                    ? "A solution is submitted. Click Final verification to start the review."
+                    : "");
+        }
+
+        statusButtons.innerHTML = buttons.map(function (button) {
+            return '<button type="button" class="status-seg-btn' +
+                (button.active ? " active" : "") + '" data-key="' + button.key + '"' +
+                (button.disabled ? " disabled" : "") + ">" + button.label + "</button>";
+        }).join("") + (hint ? '<p class="status-hint">' + hint + "</p>" : "");
+
+        renderActionPanel(complaint);
+    }
+
+    function renderActionPanel(complaint) {
+
+        const stage = getStage(complaint);
+        let html = "";
+
+        if (stage === 9) {
+
+            html = '<p class="locked-note">Resolved on ' +
+                escapeHTML(formatDateTime(complaint.resolvedAt || (lastLogFor(complaint, 9) || {}).at)) +
+                ". The status is now locked.</p>";
+
+        } else if (isGovernment()) {
+
+            if (stage === 6) {
+
+                html = '<p class="status-hint">Click "Confirmation" in Resolution progress to approve the solution or ask for improvement.</p>';
+
+            } else if (stage === 7) {
+
+                html = '<button type="button" class="btn-resolve" data-act="resolve">Mark as Resolved</button>';
+
+            } else if (stage === 8) {
+
+                html = '<p class="status-hint">Waiting for Academia / Industry to resubmit the revised solution.</p>';
             }
 
-            complaint.status = newStatus;
+        } else if (isSolver()) {
 
-            if (newStatus === "Resolved") {
+            if (openPanel === "solution" && (stage === 4 || stage === 8)) {
 
-                complaint.progress = 100;
-                complaint.resolvedAt = new Date().toISOString();
+                const previous = complaint.solution ? complaint.solution.text : "";
 
-            } else if (newStatus === "In Progress") {
+                html =
+                    '<div class="action-form">' +
+                        '<label for="solutionText">' + (stage === 8 ? "Revised solution" : "Your solution") + "</label>" +
+                        '<textarea id="solutionText" rows="5" placeholder="Describe your solution and how it can be implemented...">' +
+                            escapeHTML(previous) + "</textarea>" +
+                        '<div class="action-row">' +
+                            '<button type="button" class="btn-light" data-act="solution-cancel">Cancel</button>' +
+                            '<button type="button" class="btn-main" data-act="solution-submit">' +
+                                (stage === 8 ? "Resubmit solution" : "Submit solution") + "</button>" +
+                        "</div>" +
+                    "</div>";
 
-                complaint.progress = Math.min(Number(complaint.progress) || 62, 99);
-                delete complaint.resolvedAt;
+            } else if (stage === 8) {
+
+                html =
+                    '<p class="status-hint">Government requested improvements. Read the feedback below, then edit and resubmit your solution.</p>' +
+                    '<button type="button" class="btn-main" data-act="edit-solution">Edit Solution</button>';
+
+            } else if (stage === 4) {
+
+                html = '<button type="button" class="btn-main" data-act="open-solution">Submit Solution</button>';
+
+            } else if (stage >= 2 && stage <= 3) {
+
+                html = '<p class="status-hint">Next step: click "' + stageTitle(stage + 1) +
+                    '" in Resolution progress below.</p>';
+
+            } else if (stage >= 5 && stage <= 7) {
+
+                html = '<p class="status-hint">Waiting for Government. Steps 6 to 8 are updated by Government.</p>';
+            }
+        }
+
+        actionPanel.innerHTML = html;
+    }
+
+
+    // ---------- solution + feedback cards ----------
+
+    function renderSolutionArea(complaint) {
+
+        if (!solutionArea) return;
+
+        if (getRoleGroup() === "citizen") {
+            solutionArea.innerHTML = "";
+            return;
+        }
+
+        let html = "";
+
+        if (complaint.solution && complaint.solution.text) {
+
+            html +=
+                '<div class="info-card">' +
+                    "<h4>Submitted solution (version " + (complaint.solution.version || 1) + ")</h4>" +
+                    "<p>" + escapeHTML(complaint.solution.text) + "</p>" +
+                    "<small>" + escapeHTML(complaint.solution.by || "") +
+                        (complaint.solution.at ? " · " + escapeHTML(formatDateTime(complaint.solution.at)) : "") +
+                    "</small>" +
+                "</div>";
+        }
+
+        const feedback = Array.isArray(complaint.feedback) ? complaint.feedback : [];
+
+        if (feedback.length) {
+
+            html +=
+                '<div class="info-card warning">' +
+                    "<h4>Government feedback</h4>" +
+                    feedback.slice().reverse().map(function (item) {
+                        return "<p>" + escapeHTML(item.text) + "</p><small>" +
+                            escapeHTML(formatDateTime(item.at)) + "</small>";
+                    }).join("") +
+                "</div>";
+        }
+
+        solutionArea.innerHTML = html;
+    }
+
+
+    // ---------- 9-step resolution progress ----------
+
+    function nextClickable(complaint, n) {
+
+        const stage = getStage(complaint);
+
+        if (stage === 9) return false;
+
+        if (isSolver()) {
+            if (stage === 8) return n === 5;
+            return stage <= 4 && n === stage + 1 && n <= 5;
+        }
+
+        if (isGovernment()) {
+            if (stage === 5) return n === 6;
+            if (stage === 6) return n === 7;
+            if (stage === 7) return n === 9;
+        }
+
+        return false;
+    }
+
+    function stepNote(complaint, n, done) {
+
+        if (!done) return "Waiting";
+
+        if (n === 1) {
+            return formatDateTime(getDate(complaint)) || "Report submitted";
+        }
+
+        const entry = lastLogFor(complaint, n);
+        let note = entry ? formatDateTime(entry.at) : "Completed";
+
+        if (n === 5 && complaint.resubmissions) {
+            note += " · Resubmitted " + complaint.resubmissions + "x";
+        }
+
+        if (n === 9) {
+            const when = complaint.resolvedAt || (entry && entry.at);
+            note = "Resolved on " + formatDateTime(when);
+        }
+
+        return note;
+    }
+
+    function renderSteps(complaint) {
+
+        const stage = getStage(complaint);
+        const visited = visitedStages(complaint);
+
+        // 8 steps shown. "Confirmation" covers Approved / Needs improvement.
+        const shown = [1, 2, 3, 4, 5, 6, 7, 9];
+
+        resolutionSteps.innerHTML = shown.map(function (n, index) {
+
+            let title = stageTitle(n);
+            let done = visited.has(n);
+            let current = n === stage && stage < 9;
+            let warning = false;
+            let note = "";
+
+            if (n === 7) {
+
+                title = "Confirmation";
+                done = stage >= 7;
+                current = stage === 7 || stage === 8;
+                warning = stage === 8;
+
+                if (done) {
+                    const result = stage === 8 ? "Needs improvement" : "Approved";
+                    const entry = lastLogFor(complaint, stage === 8 ? 8 : 7);
+                    note = result + (entry ? " · " + formatDateTime(entry.at) : "");
+                }
 
             } else {
 
-                complaint.progress = 0;
-                delete complaint.resolvedAt;
-
+                note = stepNote(complaint, n, done);
             }
 
-            if (!saveComplaints()) {
+            const clickable = nextClickable(complaint, n);
+
+            let inline = "";
+
+            if (n === 7 && isGovernment() && stage === 6) {
+
+                if (openPanel === "feedback") {
+
+                    inline =
+                        '<div class="step-actions action-form">' +
+                            '<label for="feedbackText">Reason for improvement</label>' +
+                            '<textarea id="feedbackText" rows="4" placeholder="Please provide more technical details and explain the practical implementation of the proposed solution."></textarea>' +
+                            '<div class="action-row">' +
+                                '<button type="button" class="btn-light" data-act="feedback-cancel">Cancel</button>' +
+                                '<button type="button" class="btn-main" data-act="feedback-submit">Submit feedback</button>' +
+                            "</div>" +
+                        "</div>";
+
+                } else if (openPanel === "decision") {
+
+                    inline =
+                        '<div class="step-actions">' +
+                            '<div class="action-row">' +
+                                '<button type="button" class="btn-approve" data-act="approve">Approved</button>' +
+                                '<button type="button" class="btn-improve" data-act="improve">Needs Improvement</button>' +
+                            "</div>" +
+                        "</div>";
+                }
+            }
+
+            const classes = ["timeline-item"];
+
+            if (done) classes.push("completed");
+            if (current) classes.push(warning ? "warning" : "active");
+            if (clickable) classes.push("clickable");
+
+            if (!done && !note) note = "Waiting";
+
+            if (clickable && !done) note = "Click to update";
+
+            return '<div class="' + classes.join(" ") + '" data-step="' + n + '">' +
+                '<span class="timeline-dot"></span>' +
+                "<div><h4>" + (index + 1) + ") " + title + "</h4><p>" + escapeHTML(note) + "</p>" + inline + "</div>" +
+                "</div>";
+
+        }).join("");
+    }
+
+    function renderTracking(complaint) {
+
+        trackSection.hidden = !trackOpen;
+
+        trackComplaintBtn.classList.toggle("open", trackOpen);
+        trackComplaintLabel.textContent = trackOpen ? "Hide tracking" : "Track Complaint";
+
+        renderStatusButtons(complaint);
+        renderSolutionArea(complaint);
+        renderSteps(complaint);
+    }
+
+
+    // ---------- actions ----------
+
+    function advanceSolver(complaint, n) {
+
+        if (!setStage(complaint, n)) return;
+
+        commit(complaint,
+            '"' + stageTitle(n) + '" updated.',
+            "progressUpdated");
+    }
+
+    function submitSolution(complaint) {
+
+        const box = document.getElementById("solutionText");
+        const text = box ? box.value.trim() : "";
+
+        if (!text) {
+            denied("Please write your solution before submitting.");
+            return;
+        }
+
+        const stage = getStage(complaint);
+        const id = getReportId(complaint);
+
+        const previous = complaint.solution;
+
+        complaint.solution = {
+            text: text,
+            version: previous ? (previous.version || 1) + 1 : 1,
+            by: window.SmartCivic.getName ? window.SmartCivic.getName() : "",
+            at: new Date().toISOString()
+        };
+
+        if (stage === 8) {
+
+            complaint.resubmissions = (complaint.resubmissions || 0) + 1;
+
+            setStage(complaint, 5, { resubmitted: true });
+            setStage(complaint, 6, { resubmitted: true });
+
+            commit(complaint, "Revised solution resubmitted.",
+                "solutionResubmitted");
+
+        } else if (stage === 4) {
+
+            setStage(complaint, 5);
+
+            commit(complaint, "Solution submitted.",
+                "solutionSubmitted");
+        }
+    }
+
+    function handleAction(act) {
+
+        const complaint = currentComplaint();
+
+        if (!complaint) return;
+
+        const stage = getStage(complaint);
+
+        if (stage === 9) {
+            denied("This problem is already Resolved and cannot be changed.");
+            return;
+        }
+
+        const id = getReportId(complaint);
+
+        if (act === "open-solution" || act === "edit-solution") {
+            if (!isSolver() || (stage !== 4 && stage !== 8)) return;
+            openPanel = "solution";
+            renderTracking(complaint);
+            return;
+        }
+
+        if (act === "solution-cancel" || act === "feedback-cancel") {
+            openPanel = act === "feedback-cancel" ? "decision" : "";
+            renderTracking(complaint);
+            return;
+        }
+
+        if (act === "solution-submit") {
+            if (isSolver()) submitSolution(complaint);
+            return;
+        }
+
+        // everything below is Government only
+        if (!isGovernment()) return;
+
+        if (act === "approve" && stage === 6) {
+
+            setStage(complaint, 7);
+
+            commit(complaint, "Solution approved.",
+                "solutionApproved");
+
+        } else if (act === "improve" && stage === 6) {
+
+            openPanel = "feedback";
+            renderTracking(complaint);
+
+        } else if (act === "feedback-submit" && stage === 6) {
+
+            const box = document.getElementById("feedbackText");
+            const text = box ? box.value.trim() : "";
+
+            if (!text) {
+                denied("Please enter the reason for improvement.");
                 return;
             }
 
-            showComplaintDetails(complaint);
+            if (!Array.isArray(complaint.feedback)) complaint.feedback = [];
 
-            renderComplaints();
+            complaint.feedback.push({
+                text: text,
+                at: new Date().toISOString(),
+                by: window.SmartCivic.getName ? window.SmartCivic.getName() : ""
+            });
 
-            updateSidebarCounts();
+            setStage(complaint, 8);
 
-            window.SmartCivic.toast("Status updated to " + newStatus + ".");
+            commit(complaint, "Feedback sent to Academia / Industry.",
+                "needsImprovement");
 
-            window.SmartCivic.notify(
-                "Complaint status updated",
-                selectedComplaintId + " is now " + newStatus,
-                newStatus === "Resolved" ? "success" : "info"
-            );
+        } else if (act === "resolve" && stage === 7) {
 
-        });
-
+            confirmOverlay.hidden = false;
+        }
     }
+
+    function handleStepClick(n) {
+
+        const complaint = currentComplaint();
+
+        if (!complaint || getRoleGroup() === "citizen") return;
+
+        const stage = getStage(complaint);
+
+        if (stage === 9) {
+            denied("This problem is already Resolved and cannot be changed.");
+            return;
+        }
+
+        if (isSolver()) {
+
+            if (n >= 6) { denied("Steps 6 to 8 are updated by Government only."); return; }
+            if (n === 1) { denied("The report is already submitted."); return; }
+
+            if (stage === 8 && n === 5) { handleAction("edit-solution"); return; }
+
+            if (n <= stage) { denied("This step is already completed."); return; }
+
+            if (n > stage + 1) {
+                denied('Please complete "' + stageTitle(stage + 1) + '" first.');
+                return;
+            }
+
+            if (n === 5) { handleAction("open-solution"); return; }
+
+            advanceSolver(complaint, n);
+            return;
+        }
+
+        // Government
+        if (n <= 5) { denied("Steps 1 to 5 are updated by Academia and Industry."); return; }
+
+        if (stage < 5) { denied("Wait until the solution is submitted."); return; }
+
+        if (stage === 8) { denied("Waiting for the revised solution."); return; }
+
+        if (n === 6) {
+            if (stage === 5) startReview(complaint);
+            else denied("This step is already completed.");
+            return;
+        }
+
+        if (stage < 6) { denied('Start "Under review" first.'); return; }
+
+        if (n === 7) {
+            if (stage === 6) {
+                openPanel = "decision";
+                renderTracking(complaint);
+            } else {
+                denied("The confirmation decision is already made.");
+            }
+            return;
+        }
+
+        if (n === 9) {
+            if (stage === 7) handleAction("resolve");
+            else denied("Approve the solution first.");
+        }
+    }
+
+    function startReview(complaint) {
+
+        if (!isGovernment() || getStage(complaint) !== 5) return;
+
+        setStage(complaint, 6);
+
+        commit(complaint, "Final verification started.",
+            "reviewStarted");
+    }
+
+    function resolveNow() {
+
+        const complaint = currentComplaint();
+
+        confirmOverlay.hidden = true;
+
+        if (!complaint || !isGovernment() || getStage(complaint) !== 7) return;
+
+        if (!setStage(complaint, 9)) return;
+
+        commit(complaint, "Problem marked as Resolved.",
+            "problemResolved");
+    }
+
+    if (statusButtons) {
+        statusButtons.addEventListener("click", function (event) {
+
+            const button = event.target.closest(".status-seg-btn");
+
+            if (!button || button.disabled) return;
+
+            const complaint = currentComplaint();
+
+            if (!complaint) return;
+
+            if (button.dataset.key === "progress" && isSolver() && getStage(complaint) === 1) {
+                advanceSolver(complaint, 2);
+            }
+
+            if (button.dataset.key === "verification") {
+                startReview(complaint);
+            }
+        });
+    }
+
+    if (actionPanel) {
+        actionPanel.addEventListener("click", function (event) {
+            const button = event.target.closest("[data-act]");
+            if (button) handleAction(button.dataset.act);
+        });
+    }
+
+    if (resolutionSteps) {
+        resolutionSteps.addEventListener("click", function (event) {
+            const actionButton = event.target.closest("[data-act]");
+
+            if (actionButton) {
+                handleAction(actionButton.dataset.act);
+                return;
+            }
+
+            if (event.target.closest(".step-actions")) return;
+
+            const item = event.target.closest(".timeline-item");
+            if (item) handleStepClick(Number(item.dataset.step));
+        });
+    }
+
+    if (trackComplaintBtn) {
+        trackComplaintBtn.addEventListener("click", function () {
+            const complaint = currentComplaint();
+            if (!complaint) return;
+            trackOpen = !trackOpen;
+            renderTracking(complaint);
+            refreshIcons();
+        });
+    }
+
+    document.getElementById("confirmYes").addEventListener("click", resolveNow);
+    document.getElementById("confirmNo").addEventListener("click", function () {
+        confirmOverlay.hidden = true;
+    });
 
 
     // =====================================
